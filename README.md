@@ -40,6 +40,16 @@ compile and can be read by reflection; they just add no label.
 
 ### Maven / surefire
 
+The artifacts are published to the Eclipse Kura Maven repository, so add it to the project if it
+is not there already:
+
+```xml
+<repository>
+    <id>kura-releases</id>
+    <url>https://repo.eclipse.org/content/repositories/kura-releases/</url>
+</repository>
+```
+
 ```xml
 <dependency>
     <groupId>org.eclipse.kura</groupId>
@@ -123,22 +133,24 @@ mvn verify
 The tests run once per variant, against Allure 2 and against Allure 3, and check the labels Allure
 reads from the annotations.
 
-## Releasing
+## Continuous integration and deployment
 
-Publishing a GitHub release tagged `vX.Y.Z` runs `.github/workflows/release.yml`. It sets the
-version to `X.Y.Z` and deploys both variants and the parent POM to Maven Central, signed, with the
-`release` profile. To check the release artifacts locally without signing:
+Like the other Eclipse Kura add-ons, the project is built on the Eclipse Kura Jenkins instance by
+the `continuousIntegrationPipeline` of the
+[add-ons shared libraries](https://github.com/eclipse-kura/add-ons-shared-libraries), called from
+`.jenkins/ci.groovy`. Every branch and pull request runs `mvn clean install`, which builds both
+variants and runs their tests. The primary branch runs `mvn clean deploy` instead, which also
+deploys both variants and the parent POM to the Eclipse Kura Maven repositories on
+`repo.eclipse.org`:
 
-```
-mvn -Prelease verify -Dgpg.skip
-```
+| Project version  | Repository                                                                         |
+|------------------|------------------------------------------------------------------------------------|
+| `X.Y.Z-SNAPSHOT` | [`kura-snapshots`](https://repo.eclipse.org/content/repositories/kura-snapshots/) |
+| `X.Y.Z`          | [`kura-releases`](https://repo.eclipse.org/content/repositories/kura-releases/)    |
 
-The workflow needs these organization secrets, which the Eclipse Foundation provides through a
-[HelpDesk issue](https://gitlab.eclipse.org/eclipsefdn/helpdesk/-/issues/new) and the otterdog
-configuration (see the
-[CBI guide](https://github.com/eclipse-cbi/best-practices/blob/main/github-actions/central-portal.md)):
-`CENTRAL_SONATYPE_TOKEN_USERNAME`, `CENTRAL_SONATYPE_TOKEN_PASSWORD`, `GPG_KEY_ID`,
-`GPG_PASSPHRASE` and `GPG_PRIVATE_KEY`.
+A release is a commit on the primary branch that sets the version to `X.Y.Z` (in the root
+`pom.xml` and in the `<parent>` of both modules), followed by one that moves it to the next
+`-SNAPSHOT`.
 
 Bump `annotations.package.version` in the root `pom.xml` (the OSGi version of the exported package)
 by semantic versioning when the API changes.
