@@ -12,8 +12,8 @@ and report plugins (e.g. CSV) can turn them into columns.
 | `@Requirement({ "DR-CAN-03", "DR-CAN-04" })`       | `requirement`     | one label per identifier                                 |
 | `@TestLevel(Levels.INTEGRATION)`                   | `level`           | `U` (unit), `I` (integration), `T` (target)              |
 | `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique`       | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT`  |
-| `@TestData({ "input", "procedure step" })`         | `testData`        | one label per entry                                      |
-| `@TestExpectedResults("expected result")`          | `expectedResults` | one label per entry                                      |
+| `@TestData("inputs and procedure")`                | `testData`        | the text                                                 |
+| `@TestExpectedResults("expected results")`         | `expectedResults` | the text                                                 |
 
 Each annotation goes on a test method or on its class.
 
@@ -69,9 +69,8 @@ All annotations are in the package `org.eclipse.kura.test.annotations`; the enum
 public class ByteOrderTest {
 
     @Test
-    @TestData({ "byteorder.property LITTLE",
-                "UINT_16 channel on bits 0-15 of identifier 0x123",
-                "frame with payload 01 02 received, then read" })
+    @TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
+            + "frame with payload 01 02 received, then read")
     @TestExpectedResults("The channel reads 513 (0x0201) with SUCCESS")
     public void readsLittleEndianWord() { ... }
 }

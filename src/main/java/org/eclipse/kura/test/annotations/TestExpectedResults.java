@@ -30,13 +30,12 @@ import io.qameta.allure.LabelAnnotation;
  * or on its class when every test of the class expects the same results.
  *
  * <p>
- * In the Allure report each entry is an {@code expectedResults} label of the
- * test.
+ * In the Allure report it is the {@code expectedResults} label of the test.
  *
  * <pre>
  * &#64;Test
  * &#64;TestData("UINT_8 channel on bits 0-7, frame with payload 01 02 received, then read")
- * &#64;TestExpectedResults({ "The channel reads 1", "The read status is SUCCESS" })
+ * &#64;TestExpectedResults("The channel reads 1 with SUCCESS")
  * public void littleEndianBitZeroIsInFirstByte() { ... }
  * </pre>
  */
@@ -47,9 +46,9 @@ import io.qameta.allure.LabelAnnotation;
 public @interface TestExpectedResults {
 
     /**
-     * The expected results, one entry each.
+     * The expected results.
      *
      * @return the expected results
      */
-    String[] value();
+    String value();
 }

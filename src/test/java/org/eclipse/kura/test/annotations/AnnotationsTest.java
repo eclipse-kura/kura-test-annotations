@@ -53,15 +53,15 @@ public class AnnotationsTest {
     @Requirement({ "DR-X-01", "DR-X-02" })
     @TestTechnique({ Techniques.FT, Techniques.EC })
     @TestLevel(Levels.INTEGRATION)
-    @TestData({ "input A", "input B" })
-    @TestExpectedResults("result A")
+    @TestData("class input")
+    @TestExpectedResults("class result")
     static class AnnotatedClass {
 
         @Requirement("DR-X-03")
         @TestTechnique(Techniques.BVA)
         @TestLevel(Levels.UNIT)
         @TestData("method input")
-        @TestExpectedResults({ "method result A", "method result B" })
+        @TestExpectedResults("method result")
         public void annotatedMethod() {
             // only its annotations are read
         }
@@ -105,9 +105,8 @@ public class AnnotationsTest {
                 "technique=FT", //
                 "technique=EC", //
                 "level=I", //
-                "testData=input A", //
-                "testData=input B", //
-                "expectedResults=result A")), //
+                "testData=class input", //
+                "expectedResults=class result")), //
                 labelsOf(AnnotatedClass.class.getAnnotations()));
     }
 
@@ -120,9 +119,14 @@ public class AnnotationsTest {
                 "technique=BVA", //
                 "level=U", //
                 "testData=method input", //
-                "expectedResults=method result A", //
-                "expectedResults=method result B")), //
+                "expectedResults=method result")), //
                 labelsOf(method.getAnnotations()));
+    }
+
+    @Test
+    public void testDataAndExpectedResultsTakeASingleString() throws NoSuchMethodException {
+        assertEquals(String.class, TestData.class.getMethod("value").getReturnType());
+        assertEquals(String.class, TestExpectedResults.class.getMethod("value").getReturnType());
     }
 
     @Test

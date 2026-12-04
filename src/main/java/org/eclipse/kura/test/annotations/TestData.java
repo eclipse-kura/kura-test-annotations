@@ -31,13 +31,12 @@ import io.qameta.allure.LabelAnnotation;
  * data. The outcomes go in {@link TestExpectedResults}.
  *
  * <p>
- * In the Allure report each entry is a {@code testData} label of the test.
+ * In the Allure report it is the {@code testData} label of the test.
  *
  * <pre>
  * &#64;Test
- * &#64;TestData({ "byteorder.property LITTLE",
- *             "UINT_16 channel on bits 0-15 of identifier 0x123",
- *             "frame with payload 01 02 received, then read" })
+ * &#64;TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
+ *         + "frame with payload 01 02 received, then read")
  * &#64;TestExpectedResults("The channel reads 513 (0x0201) with SUCCESS")
  * public void readsLittleEndianWord() { ... }
  * </pre>
@@ -49,9 +48,9 @@ import io.qameta.allure.LabelAnnotation;
 public @interface TestData {
 
     /**
-     * The inputs and the steps of the procedure, one entry each.
+     * The inputs and the steps of the procedure.
      *
      * @return the test data
      */
-    String[] value();
+    String value();
 }
