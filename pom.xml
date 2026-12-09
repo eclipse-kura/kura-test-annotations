@@ -92,9 +92,10 @@
         <annotations.package.version>1.0.0</annotations.package.version>
 
         <!-- Allure 3.x needs Java 17, so the Java 8 variant compiles against the 2.x line.
-             Allure is "provided": consumers bring their own version. -->
+             Allure is "provided": consumers bring their own version. The Java 21 variant needs 3.2.0,
+             the first with precondition and expected result, to compile its Allure listener. -->
         <allure2.version>2.35.6</allure2.version>
-        <allure3.version>3.1.1</allure3.version>
+        <allure3.version>3.2.0</allure3.version>
         <junit.version>4.13.2</junit.version>
     </properties>
 
@@ -206,8 +207,9 @@ Bundle-License: EPL-2.0;link="https://www.eclipse.org/legal/epl-2.0/"
 Bundle-DocURL: https://github.com/eclipse-kura/kura-test-annotations
 Automatic-Module-Name: org.eclipse.kura.test.annotations
 Export-Package: org.eclipse.kura.test.annotations;version="${annotations.package.version}"
-# Allure is optional: without it the annotations add no label
-Import-Package: io.qameta.allure;resolution:=optional,*
+# Allure is optional: without it the annotations add no label (and the listener of the Java 21
+# variant, which also imports io.qameta.allure.listener and io.qameta.allure.model, is never loaded)
+Import-Package: io.qameta.allure.*;resolution:=optional,*
 -noextraheaders: true
 # no java.* imports: frameworks before OSGi R7 refuse them
 -noimportjava: true

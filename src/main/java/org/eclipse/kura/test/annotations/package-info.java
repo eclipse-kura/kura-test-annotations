@@ -24,7 +24,10 @@
  *
  * <p>
  * Each annotation is an Allure {@code io.qameta.allure.LabelAnnotation}, so
- * Allure reports it as a label of the test. Allure is an optional dependency:
+ * Allure reports it as a label of the test. With allure-java 3.2.0 or later,
+ * the Java 21 variant moves the test data and the expected results from their
+ * labels to the <em>Precondition</em> and <em>Expected result</em> sections of
+ * the test, which suit long text. Allure is an optional dependency:
  * without it on the class path the annotations still compile and can be read
  * by reflection, they just add no label.
  */

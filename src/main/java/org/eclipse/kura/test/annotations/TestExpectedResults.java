@@ -30,7 +30,14 @@ import io.qameta.allure.LabelAnnotation;
  * or on its class when every test of the class expects the same results.
  *
  * <p>
- * In the Allure report it is the {@code expectedResults} label of the test.
+ * In the Allure report it is the <em>Expected result</em> section of the
+ * test, shown after its steps like the description: the Java 21 variant of
+ * the annotations moves the {@code expectedResults} label of the test there
+ * with allure-java 3.2.0 or later. Otherwise (Java 8 variant with Allure 2, or
+ * Allure 3 before 3.2.0) it stays the {@code expectedResults} label. The text
+ * is Markdown. When the class and the method both carry it, the two texts are
+ * kept, as separate paragraphs; an expected result set with
+ * {@code Allure.expectedResult(...)} in the test takes its place.
  *
  * <pre>
  * &#64;Test

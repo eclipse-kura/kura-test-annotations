@@ -7,15 +7,46 @@ EN 50716 techniques it applies, its test data and its expected results. Each one
 [Allure](https://allurereport.org/) label annotation, so the Allure report shows them on the test
 and report plugins (e.g. CSV) can turn them into columns.
 
-| Annotation                                         | Allure label      | Label value                                              |
-|----------------------------------------------------|-------------------|----------------------------------------------------------|
-| `@Requirement({ "DR-CAN-03", "DR-CAN-04" })`       | `requirement`     | one label per identifier                                 |
-| `@TestLevel(Levels.INTEGRATION)`                   | `level`           | `U` (unit), `I` (integration), `T` (target)              |
-| `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique`       | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT`  |
-| `@TestData("inputs and procedure")`                | `testData`        | the text                                                 |
-| `@TestExpectedResults("expected results")`         | `expectedResults` | the text                                                 |
+| Annotation                                         | Allure label       | Label value                                             |
+|----------------------------------------------------|--------------------|---------------------------------------------------------|
+| `@Requirement({ "DR-CAN-03", "DR-CAN-04" })`       | `requirement`      | one label per identifier                                |
+| `@TestLevel(Levels.INTEGRATION)`                   | `level`            | `U` (unit), `I` (integration), `T` (target)             |
+| `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique`        | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT` |
+| `@TestData("inputs and procedure")`                | `testData`¹        | the text                                                |
+| `@TestExpectedResults("expected results")`         | `expectedResults`¹ | the text                                                |
+
+¹ With the Java 21 variant and allure-java 3.2.0 or later, the test data and the expected results
+are the test's **Precondition** and **Expected result** sections instead of labels: see
+[Test data and expected results in the report](#test-data-and-expected-results-in-the-report).
 
 Each annotation goes on a test method or on its class.
+
+## Test data and expected results in the report
+
+The test data and the expected results are long text, which a list of labels shows badly. Allure
+(allure-java 3.2.0 and the Allure 3 report 3.22.0) has two text sections for them, rendered from
+Markdown like the description: **Precondition**, shown before the steps, and **Expected result**,
+shown after the teardown.
+
+The Java 21 variant has an Allure listener, which Allure finds by itself through `ServiceLoader`
+(nothing to configure). When a test stops, the listener moves its `testData` label to the
+precondition and its `expectedResults` label to the expected result:
+
+- the text is Markdown, so it can hold lists or emphasis;
+- when the class and the method both carry the annotation, both texts are kept, as separate
+  paragraphs;
+- a precondition or expected result set with `Allure.precondition(...)` or
+  `Allure.expectedResult(...)` in the test body wins, and the label then stays a label so its text is
+  not lost. The annotations in turn win over a value set in a fixture (`@Before`).
+
+| Variant | allure-java at run time | `@TestData` / `@TestExpectedResults` in the report |
+|---------|-------------------------|----------------------------------------------------|
+| Java 21 | 3.2.0 or later          | Precondition / Expected result sections            |
+| Java 21 | 3.0.x, 3.1.x            | `testData` / `expectedResults` labels              |
+| Java 8  | 2.x                     | `testData` / `expectedResults` labels              |
+
+Allure 2 has no precondition and no expected result, so the Java 8 variant keeps the labels. The
+report needs Allure 3 report 3.22.0 or later to show the sections.
 
 ## Variants
 
@@ -30,7 +61,9 @@ The same sources are built twice, like JetBrains'
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
 the same API in the package `org.eclipse.kura.test.annotations`, and both are OSGi bundles
 (`Bundle-SymbolicName: org.eclipse.kura.test.annotations`). The Java 21 jar is also a named JPMS
-module, `org.eclipse.kura.test.annotations`.
+module, `org.eclipse.kura.test.annotations`. It also holds the Allure listener that shows the test
+data and the expected results as sections (in a package that is not exported), registered in
+`META-INF/services` and in `module-info`.
 
 Allure is an **optional** dependency (`provided` scope, `resolution:=optional` import). The project
 that runs the tests brings its own Allure. Without Allure on the class path the annotations still
@@ -105,9 +138,16 @@ Bundle-ClassPath: .,
  lib/kura-test-annotations-java8.jar
 ```
 
+With the Java 21 variant (`kura-test-annotations`), embedding also lets Allure find the listener
+that moves the test data and the expected results to their sections: Allure loads it through
+`ServiceLoader` with the thread's context class loader, which must see the embedded jar's
+`META-INF/services`. If it cannot, the two stay labels.
+
 ### Allure report (CSV columns)
 
-With the Allure 3 report, the labels can be turned into CSV columns in `allurerc.mjs`:
+With the Allure 3 report, the labels can be turned into CSV columns in `allurerc.mjs`. The test data
+and the expected results are in `tr.precondition` and `tr.expectedResult` when the Java 21 variant
+moved them there, and in their labels otherwise, so read the field first and fall back to the label:
 
 ```js
 const label = (name) => (tr) =>
@@ -117,8 +157,8 @@ const label = (name) => (tr) =>
 { header: "Requirements",     accessor: label("requirement") },
 { header: "Level",            accessor: label("level") },
 { header: "Technique",        accessor: label("technique") },
-{ header: "Test Data",        accessor: label("testData") },
-{ header: "Expected Results", accessor: label("expectedResults") },
+{ header: "Test Data",        accessor: (tr) => tr.precondition ?? label("testData")(tr) },
+{ header: "Expected Results", accessor: (tr) => tr.expectedResult ?? label("expectedResults")(tr) },
 ```
 
 ## Building
@@ -129,8 +169,9 @@ JDK 21 and Maven 3.9 build both variants:
 mvn verify
 ```
 
-The tests run once per variant, against Allure 2 and against Allure 3, and check the labels Allure
-reads from the annotations.
+The tests in `src/test/java` run once per variant, against Allure 2 and against Allure 3, and check
+the labels Allure reads from the annotations. The tests in `java21/src/test/java` run on the Java 21
+variant only and check the listener, up to the result Allure writes.
 
 ## Continuous integration and deployment
 
