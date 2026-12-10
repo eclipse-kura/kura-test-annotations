@@ -4,7 +4,7 @@ Eclipse Kura annotations for test traceability.
 
 The annotations trace a test to its specification: the requirements it verifies, its level, the
 EN 50716 techniques it applies, its test data, its expected results, its description, its
-identifier in the test management system and its tickets in the issue tracker. Each one is an
+identifier in the test management system and its issues in the issue tracker. Each one is an
 [Allure](https://allurereport.org/) label or link annotation, so the Allure report shows them on
 the test and report plugins (e.g. CSV) can turn them into columns.
 
@@ -16,8 +16,8 @@ the test and report plugins (e.g. CSV) can turn them into columns.
 | `@TestData("inputs and procedure")`                | `testData` label¹               | the text                                                |
 | `@TestExpectedResults("expected results")`         | `expectedResults` label¹        | the text                                                |
 | `@TestDescription("what the test verifies")`       | description²                    | the text, in Markdown                                   |
-| `@TestID("KURA-T-1234")`                           | `tms` link, like `@TmsLink`³    | the identifier                                          |
-| `@TestTicket({ "KURA-987", "KURA-988" })`          | `issue` links, like `@Issue`³   | one link per ticket                                     |
+| `@TestId("KURA-T-1234")`                           | `tms` link, like `@TmsLink`³    | the identifier                                          |
+| `@TestIssue({ "KURA-987", "KURA-988" })`           | `issue` links, like `@Issue`³   | one link per issue                                      |
 
 ¹ With the Java 21 variant and allure-java 3.2.0 or later, the test data and the expected results
 are the test's **Precondition** and **Expected result** sections instead of labels: see
@@ -27,7 +27,7 @@ are the test's **Precondition** and **Expected result** sections instead of labe
 in both variants: see [Description in the report](#description-in-the-report).
 
 ³ The same as Allure's [`@TmsLink` and `@Issue`](https://allurereport.org/docs/junit4-reference/#link):
-see [Test ID and tickets in the report](#test-id-and-tickets-in-the-report).
+see [Test ID and issues in the report](#test-id-and-issues-in-the-report).
 
 Each annotation goes on a test method or on its class, except `@TestDescription`, which goes on the
 method only, like Allure's `@Description`.
@@ -71,11 +71,11 @@ configure), that moves the label to the description of the test when the test st
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
   text is not lost.
 
-## Test ID and tickets in the report
+## Test ID and issues in the report
 
-`@TestID` and `@TestTicket` are Allure link annotations of the same types as Allure's `@TmsLink`
+`@TestId` and `@TestIssue` are Allure link annotations of the same types as Allure's `@TmsLink`
 (`tms`) and `@Issue` (`issue`), so Allure makes the same links from them: each named after the
-identifier or the ticket, with the URL made from a pattern, for example in `allure.properties` on
+identifier or the issue key, with the URL made from a pattern, for example in `allure.properties` on
 the test class path:
 
 ```properties
@@ -138,8 +138,8 @@ All annotations are in the package `org.eclipse.kura.test.annotations`; the enum
 public class ByteOrderTest {
 
     @Test
-    @TestID("KURA-T-1234")
-    @TestTicket("KURA-987")
+    @TestId("KURA-T-1234")
+    @TestIssue("KURA-987")
     @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
     @TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
             + "frame with payload 01 02 received, then read")
@@ -197,7 +197,7 @@ const links = (type) => (tr) =>
 
 // in plugins.csv.options.fields
 { header: "Test ID",          accessor: links("tms") },
-{ header: "Tickets",          accessor: links("issue") },
+{ header: "Issues",           accessor: links("issue") },
 { header: "Requirements",     accessor: label("requirement") },
 { header: "Level",            accessor: label("level") },
 { header: "Technique",        accessor: label("technique") },

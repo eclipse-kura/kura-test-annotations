@@ -37,7 +37,7 @@ import io.qameta.allure.LinkAnnotation;
  *
  * <pre>
  * &#64;Test
- * &#64;TestID("KURA-T-1234")
+ * &#64;TestId("KURA-T-1234")
  * public void readsLittleEndianWord() { ... }
  * </pre>
  */
@@ -45,7 +45,7 @@ import io.qameta.allure.LinkAnnotation;
 @Retention(RUNTIME)
 @Target({ TYPE, METHOD })
 @LinkAnnotation(type = TMS_LINK_TYPE)
-public @interface TestID {
+public @interface TestId {
 
     /**
      * The identifier of the test, eg. {@code "KURA-T-1234"}.

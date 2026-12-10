@@ -30,7 +30,7 @@ import io.qameta.allure.LabelAnnotation;
  *
  * <p>
  * Use it for requirements that are not tracked as issues; a requirement that
- * is an issue in the tracker can be linked with {@link TestTicket} instead.
+ * is an issue in the tracker can be linked with {@link TestIssue} instead.
  *
  * <p>
  * In the Allure report each requirement is a {@code requirement} label of the

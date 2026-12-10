@@ -26,18 +26,18 @@ import java.lang.annotation.Target;
 import io.qameta.allure.LinkAnnotation;
 
 /**
- * The tickets of the issue tracker a test is about, eg. the bug it reproduces
+ * The issues of the issue tracker a test is about, eg. the bug it reproduces
  * or the story it covers. Put it on the test method or on its class.
  *
  * <p>
  * It is a wrapper of {@code io.qameta.allure.Issue}: in the Allure report each
- * ticket is an {@code issue} link of the test, named after the ticket. Its URL
+ * issue is an {@code issue} link of the test, named after its key. Its URL
  * is made from the {@code allure.link.issue.pattern} property of Allure, eg.
  * {@code https://jira.example.com/browse/{}}.
  *
  * <pre>
  * &#64;Test
- * &#64;TestTicket("KURA-987")
+ * &#64;TestIssue("KURA-987")
  * public void readsLittleEndianWord() { ... }
  * </pre>
  */
@@ -45,13 +45,13 @@ import io.qameta.allure.LinkAnnotation;
 @Retention(RUNTIME)
 @Target({ TYPE, METHOD })
 @LinkAnnotation(type = ISSUE_LINK_TYPE)
-public @interface TestTicket {
+public @interface TestIssue {
 
     /**
-     * The ticket keys, eg. {@code "KURA-987"} or
+     * The issue keys, eg. {@code "KURA-987"} or
      * {@code { "KURA-987", "KURA-988" }}.
      *
-     * @return the keys of the tickets of the test
+     * @return the keys of the issues of the test
      */
     String[] value();
 }

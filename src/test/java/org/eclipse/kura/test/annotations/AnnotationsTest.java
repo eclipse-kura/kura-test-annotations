@@ -57,8 +57,8 @@ public class AnnotationsTest {
             TestTechnique.class, Requirement.class, TestData.class, TestExpectedResults.class,
             TestDescription.class);
 
-    private static final List<Class<? extends Annotation>> LINK_ANNOTATIONS = Arrays.asList(TestID.class,
-            TestTicket.class);
+    private static final List<Class<? extends Annotation>> LINK_ANNOTATIONS = Arrays.asList(TestId.class,
+            TestIssue.class);
 
     private static final String TMS_PATTERN = "allure.link.tms.pattern";
     private static final String ISSUE_PATTERN = "allure.link.issue.pattern";
@@ -68,8 +68,8 @@ public class AnnotationsTest {
     @TestLevel(Levels.INTEGRATION)
     @TestData("class input")
     @TestExpectedResults("class result")
-    @TestID("TEST-1")
-    @TestTicket({ "BUG-1", "BUG-2" })
+    @TestId("TEST-1")
+    @TestIssue({ "BUG-1", "BUG-2" })
     static class AnnotatedClass {
 
         @Requirement("DR-X-03")
@@ -78,8 +78,8 @@ public class AnnotationsTest {
         @TestData("method input")
         @TestExpectedResults("method result")
         @TestDescription("method description")
-        @TestID("TEST-2")
-        @TestTicket("BUG-3")
+        @TestId("TEST-2")
+        @TestIssue("BUG-3")
         public void annotatedMethod() {
             // only its annotations are read
         }
@@ -91,8 +91,8 @@ public class AnnotationsTest {
             // only its annotations are read
         }
 
-        @TestID("TEST-2")
-        @TestTicket({ "BUG-1", "BUG-2" })
+        @TestId("TEST-2")
+        @TestIssue({ "BUG-1", "BUG-2" })
         public void linkedMethod() {
             // only its annotations are read
         }
@@ -133,9 +133,9 @@ public class AnnotationsTest {
     @Test
     public void linkAnnotationsAreAllureLinksOfTheTypesOfTmsLinkAndIssue() {
         assertEquals(TmsLink.class.getAnnotation(LinkAnnotation.class).type(),
-                TestID.class.getAnnotation(LinkAnnotation.class).type());
+                TestId.class.getAnnotation(LinkAnnotation.class).type());
         assertEquals(Issue.class.getAnnotation(LinkAnnotation.class).type(),
-                TestTicket.class.getAnnotation(LinkAnnotation.class).type());
+                TestIssue.class.getAnnotation(LinkAnnotation.class).type());
         for (final Class<? extends Annotation> annotation : LINK_ANNOTATIONS) {
             assertNull(annotation.getSimpleName() + " is also a @LabelAnnotation",
                     annotation.getAnnotation(LabelAnnotation.class));
@@ -217,9 +217,9 @@ public class AnnotationsTest {
     }
 
     @Test
-    public void testIdTakesOneIdentifierAndTestTicketSeveralTickets() throws NoSuchMethodException {
-        assertEquals(String.class, TestID.class.getMethod("value").getReturnType());
-        assertEquals(String[].class, TestTicket.class.getMethod("value").getReturnType());
+    public void testIdTakesOneIdentifierAndTestIssueSeveralIssues() throws NoSuchMethodException {
+        assertEquals(String.class, TestId.class.getMethod("value").getReturnType());
+        assertEquals(String[].class, TestIssue.class.getMethod("value").getReturnType());
     }
 
     @Test

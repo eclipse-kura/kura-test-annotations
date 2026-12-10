@@ -21,13 +21,13 @@
  * {@link org.eclipse.kura.test.annotations.TestData test data}, its
  * {@link org.eclipse.kura.test.annotations.TestExpectedResults expected
  * results}, its {@link org.eclipse.kura.test.annotations.TestDescription
- * description}, its {@link org.eclipse.kura.test.annotations.TestID
+ * description}, its {@link org.eclipse.kura.test.annotations.TestId
  * identifier} in the test management system and its
- * {@link org.eclipse.kura.test.annotations.TestTicket tickets} in the issue
+ * {@link org.eclipse.kura.test.annotations.TestIssue issues} in the issue
  * tracker.
  *
  * <p>
- * The identifier and the tickets are Allure
+ * The identifier and the issues are Allure
  * {@code io.qameta.allure.LinkAnnotation}s, like {@code io.qameta.allure.TmsLink}
  * and {@code io.qameta.allure.Issue}, so Allure reports them as links of the
  * test. The other annotations are Allure {@code io.qameta.allure.LabelAnnotation}s,
