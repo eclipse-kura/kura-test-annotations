@@ -23,8 +23,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
-import org.eclipse.kura.test.annotations.Requirement;
 import org.eclipse.kura.test.annotations.TestDescription;
+import org.eclipse.kura.test.annotations.TestRequirement;
 import org.junit.Test;
 
 import io.qameta.allure.AllureLifecycle;
@@ -42,7 +42,7 @@ public class TestDescriptionListenerLifecycleTest {
 
     static class AnnotatedClass {
 
-        @Requirement("DR-X-01")
+        @TestRequirement("DR-X-01")
         @TestDescription("method description")
         public void annotatedMethod() {
             // only its annotations are read

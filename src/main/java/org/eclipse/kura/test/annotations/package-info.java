@@ -14,7 +14,7 @@
 
 /**
  * Annotations that trace a test to its specification: the
- * {@link org.eclipse.kura.test.annotations.Requirement requirements} it
+ * {@link org.eclipse.kura.test.annotations.TestRequirement requirements} it
  * verifies, its {@link org.eclipse.kura.test.annotations.TestLevel level},
  * the EN 50716 {@link org.eclipse.kura.test.annotations.TestTechnique
  * techniques} it applies, its

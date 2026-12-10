@@ -37,7 +37,7 @@ import io.qameta.allure.LabelAnnotation;
  * test.
  *
  * <pre>
- * &#64;Requirement({ "DR-CAN-03", "DR-CAN-04" })
+ * &#64;TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
  * public class ByteOrderTest { ... }
  * </pre>
  */
@@ -45,7 +45,7 @@ import io.qameta.allure.LabelAnnotation;
 @Retention(RUNTIME)
 @Target({ TYPE, METHOD })
 @LabelAnnotation(name = "requirement")
-public @interface Requirement {
+public @interface TestRequirement {
 
     /**
      * The requirement identifiers, eg. {@code "DR-CAN-05"} or

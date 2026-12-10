@@ -54,7 +54,7 @@ import io.qameta.allure.util.AnnotationUtils;
 public class AnnotationsTest {
 
     private static final List<Class<? extends Annotation>> LABEL_ANNOTATIONS = Arrays.asList(TestLevel.class,
-            TestTechnique.class, Requirement.class, TestData.class, TestExpectedResults.class,
+            TestTechnique.class, TestRequirement.class, TestData.class, TestExpectedResults.class,
             TestDescription.class);
 
     private static final List<Class<? extends Annotation>> LINK_ANNOTATIONS = Arrays.asList(TestId.class,
@@ -63,7 +63,7 @@ public class AnnotationsTest {
     private static final String TMS_PATTERN = "allure.link.tms.pattern";
     private static final String ISSUE_PATTERN = "allure.link.issue.pattern";
 
-    @Requirement({ "DR-X-01", "DR-X-02" })
+    @TestRequirement({ "DR-X-01", "DR-X-02" })
     @TestTechnique({ Techniques.FT, Techniques.EC })
     @TestLevel(Levels.INTEGRATION)
     @TestData("class input")
@@ -72,7 +72,7 @@ public class AnnotationsTest {
     @TestIssue({ "BUG-1", "BUG-2" })
     static class AnnotatedClass {
 
-        @Requirement("DR-X-03")
+        @TestRequirement("DR-X-03")
         @TestTechnique(Techniques.BVA)
         @TestLevel(Levels.UNIT)
         @TestData("method input")

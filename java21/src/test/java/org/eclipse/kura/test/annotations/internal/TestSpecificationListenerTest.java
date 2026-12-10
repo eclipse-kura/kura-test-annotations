@@ -22,10 +22,10 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.kura.test.annotations.Requirement;
 import org.eclipse.kura.test.annotations.TestData;
 import org.eclipse.kura.test.annotations.TestDescription;
 import org.eclipse.kura.test.annotations.TestExpectedResults;
+import org.eclipse.kura.test.annotations.TestRequirement;
 import org.junit.Test;
 
 import io.qameta.allure.AllureExternalKey;
@@ -45,7 +45,7 @@ public class TestSpecificationListenerTest {
 
     private final TestSpecificationListener listener = new TestSpecificationListener();
 
-    @Requirement("DR-X-01")
+    @TestRequirement("DR-X-01")
     @TestData("class input")
     @TestExpectedResults("class result")
     static class AnnotatedClass {

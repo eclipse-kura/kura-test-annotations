@@ -10,7 +10,7 @@ the test and report plugins (e.g. CSV) can turn them into columns.
 
 | Annotation                                         | In the Allure report            | Value                                                   |
 |----------------------------------------------------|---------------------------------|---------------------------------------------------------|
-| `@Requirement({ "DR-CAN-03", "DR-CAN-04" })`       | `requirement` label             | one label per identifier                                |
+| `@TestRequirement({ "DR-CAN-03", "DR-CAN-04" })`   | `requirement` label             | one label per identifier                                |
 | `@TestLevel(Levels.INTEGRATION)`                   | `level` label                   | `U` (unit), `I` (integration), `T` (target)             |
 | `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique` label               | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT` |
 | `@TestData("inputs and procedure")`                | `testData` label¹               | the text                                                |
@@ -132,7 +132,7 @@ All annotations are in the package `org.eclipse.kura.test.annotations`; the enum
 (`TestLevel.Levels`, `TestTechnique.Techniques`).
 
 ```java
-@Requirement({ "DR-CAN-03", "DR-CAN-04" })
+@TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
 @TestTechnique(Techniques.EC)
 @TestLevel(Levels.INTEGRATION)
 public class ByteOrderTest {
