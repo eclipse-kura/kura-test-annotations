@@ -18,17 +18,26 @@
  * verifies, its {@link org.eclipse.kura.test.annotations.TestLevel level},
  * the EN 50716 {@link org.eclipse.kura.test.annotations.TestTechnique
  * techniques} it applies, its
- * {@link org.eclipse.kura.test.annotations.TestData test data} and its
+ * {@link org.eclipse.kura.test.annotations.TestData test data}, its
  * {@link org.eclipse.kura.test.annotations.TestExpectedResults expected
- * results}.
+ * results}, its {@link org.eclipse.kura.test.annotations.TestDescription
+ * description}, its {@link org.eclipse.kura.test.annotations.TestID
+ * identifier} in the test management system and its
+ * {@link org.eclipse.kura.test.annotations.TestTicket tickets} in the issue
+ * tracker.
  *
  * <p>
- * Each annotation is an Allure {@code io.qameta.allure.LabelAnnotation}, so
- * Allure reports it as a label of the test. With allure-java 3.2.0 or later,
- * the Java 21 variant moves the test data and the expected results from their
+ * The identifier and the tickets are Allure
+ * {@code io.qameta.allure.LinkAnnotation}s, like {@code io.qameta.allure.TmsLink}
+ * and {@code io.qameta.allure.Issue}, so Allure reports them as links of the
+ * test. The other annotations are Allure {@code io.qameta.allure.LabelAnnotation}s,
+ * so Allure reports them as labels of the test. A listener of the annotations
+ * moves the description from its label to the description of the test, like
+ * {@code io.qameta.allure.Description}. With allure-java 3.2.0 or later, the
+ * Java 21 variant also moves the test data and the expected results from their
  * labels to the <em>Precondition</em> and <em>Expected result</em> sections of
- * the test, which suit long text. Allure is an optional dependency:
- * without it on the class path the annotations still compile and can be read
- * by reflection, they just add no label.
+ * the test, which suit long text. Allure is an optional dependency: without it
+ * on the class path the annotations still compile and can be read by
+ * reflection, they just add no label or link.
  */
 package org.eclipse.kura.test.annotations;

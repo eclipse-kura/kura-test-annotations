@@ -17,6 +17,7 @@ package org.eclipse.kura.test.annotations;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.annotation.Annotation;
@@ -26,6 +27,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -36,25 +38,38 @@ import org.eclipse.kura.test.annotations.TestLevel.Levels;
 import org.eclipse.kura.test.annotations.TestTechnique.Techniques;
 import org.junit.Test;
 
+import io.qameta.allure.Issue;
 import io.qameta.allure.LabelAnnotation;
+import io.qameta.allure.LinkAnnotation;
+import io.qameta.allure.TmsLink;
 import io.qameta.allure.model.Label;
+import io.qameta.allure.model.Link;
 import io.qameta.allure.util.AnnotationUtils;
 
 /**
- * Checks the annotations and the labels Allure reads from them. The same test
- * runs against the Java 8 build with Allure 2 and the Java 21 build with
- * Allure 3.
+ * Checks the annotations and the labels and links Allure reads from them. The
+ * same test runs against the Java 8 build with Allure 2 and the Java 21 build
+ * with Allure 3.
  */
 public class AnnotationsTest {
 
-    private static final List<Class<? extends Annotation>> ANNOTATIONS = Arrays.asList(TestLevel.class,
-            TestTechnique.class, Requirement.class, TestData.class, TestExpectedResults.class);
+    private static final List<Class<? extends Annotation>> LABEL_ANNOTATIONS = Arrays.asList(TestLevel.class,
+            TestTechnique.class, Requirement.class, TestData.class, TestExpectedResults.class,
+            TestDescription.class);
+
+    private static final List<Class<? extends Annotation>> LINK_ANNOTATIONS = Arrays.asList(TestID.class,
+            TestTicket.class);
+
+    private static final String TMS_PATTERN = "allure.link.tms.pattern";
+    private static final String ISSUE_PATTERN = "allure.link.issue.pattern";
 
     @Requirement({ "DR-X-01", "DR-X-02" })
     @TestTechnique({ Techniques.FT, Techniques.EC })
     @TestLevel(Levels.INTEGRATION)
     @TestData("class input")
     @TestExpectedResults("class result")
+    @TestID("TEST-1")
+    @TestTicket({ "BUG-1", "BUG-2" })
     static class AnnotatedClass {
 
         @Requirement("DR-X-03")
@@ -62,22 +77,40 @@ public class AnnotationsTest {
         @TestLevel(Levels.UNIT)
         @TestData("method input")
         @TestExpectedResults("method result")
+        @TestDescription("method description")
+        @TestID("TEST-2")
+        @TestTicket("BUG-3")
         public void annotatedMethod() {
+            // only its annotations are read
+        }
+
+        @TmsLink("TEST-2")
+        @Issue("BUG-1")
+        @Issue("BUG-2")
+        public void allureLinkedMethod() {
+            // only its annotations are read
+        }
+
+        @TestID("TEST-2")
+        @TestTicket({ "BUG-1", "BUG-2" })
+        public void linkedMethod() {
             // only its annotations are read
         }
     }
 
     @Test
     public void annotationsAreRetainedAtRuntimeOnTypesAndMethods() {
-        for (final Class<? extends Annotation> annotation : ANNOTATIONS) {
+        for (final Class<? extends Annotation> annotation : allAnnotations()) {
             final Retention retention = annotation.getAnnotation(Retention.class);
             assertNotNull(annotation.getSimpleName() + " has no @Retention", retention);
             assertEquals(annotation.getSimpleName(), RetentionPolicy.RUNTIME, retention.value());
 
             final Target target = annotation.getAnnotation(Target.class);
             assertNotNull(annotation.getSimpleName() + " has no @Target", target);
-            assertArrayEquals(annotation.getSimpleName(), new ElementType[] { ElementType.TYPE, ElementType.METHOD },
-                    target.value());
+            // like io.qameta.allure.Description, which goes on methods only
+            final ElementType[] targets = annotation == TestDescription.class ? new ElementType[] { ElementType.METHOD }
+                    : new ElementType[] { ElementType.TYPE, ElementType.METHOD };
+            assertArrayEquals(annotation.getSimpleName(), targets, target.value());
 
             assertTrue(annotation.getSimpleName() + " is not @Documented",
                     annotation.isAnnotationPresent(Documented.class));
@@ -85,16 +118,28 @@ public class AnnotationsTest {
     }
 
     @Test
-    public void annotationsAreAllureLabels() {
+    public void labelAnnotationsAreAllureLabels() {
         final Set<String> names = new HashSet<>();
-        for (final Class<? extends Annotation> annotation : ANNOTATIONS) {
+        for (final Class<? extends Annotation> annotation : LABEL_ANNOTATIONS) {
             final LabelAnnotation label = annotation.getAnnotation(LabelAnnotation.class);
             assertNotNull(annotation.getSimpleName() + " is not a @LabelAnnotation", label);
             names.add(label.name());
         }
 
-        assertEquals(new HashSet<>(Arrays.asList("level", "technique", "requirement", "testData", "expectedResults")),
-                names);
+        assertEquals(new HashSet<>(Arrays.asList("level", "technique", "requirement", "testData", "expectedResults",
+                "description")), names);
+    }
+
+    @Test
+    public void linkAnnotationsAreAllureLinksOfTheTypesOfTmsLinkAndIssue() {
+        assertEquals(TmsLink.class.getAnnotation(LinkAnnotation.class).type(),
+                TestID.class.getAnnotation(LinkAnnotation.class).type());
+        assertEquals(Issue.class.getAnnotation(LinkAnnotation.class).type(),
+                TestTicket.class.getAnnotation(LinkAnnotation.class).type());
+        for (final Class<? extends Annotation> annotation : LINK_ANNOTATIONS) {
+            assertNull(annotation.getSimpleName() + " is also a @LabelAnnotation",
+                    annotation.getAnnotation(LabelAnnotation.class));
+        }
     }
 
     @Test
@@ -119,14 +164,62 @@ public class AnnotationsTest {
                 "technique=BVA", //
                 "level=U", //
                 "testData=method input", //
-                "expectedResults=method result")), //
+                "expectedResults=method result", //
+                "description=method description")), //
                 labelsOf(method.getAnnotations()));
     }
 
     @Test
-    public void testDataAndExpectedResultsTakeASingleString() throws NoSuchMethodException {
+    public void allureReadsTheLinksOfAnAnnotatedClass() {
+        assertEquals(new TreeSet<>(Arrays.asList( //
+                "tms:TEST-1", //
+                "issue:BUG-1", //
+                "issue:BUG-2")), //
+                linksOf(AnnotatedClass.class.getAnnotations()));
+    }
+
+    @Test
+    public void allureReadsTheLinksOfAnAnnotatedMethod() throws NoSuchMethodException {
+        final Method method = AnnotatedClass.class.getMethod("annotatedMethod");
+
+        assertEquals(new TreeSet<>(Arrays.asList( //
+                "tms:TEST-2", //
+                "issue:BUG-3")), //
+                linksOf(method.getAnnotations()));
+    }
+
+    @Test
+    public void linksAreTheSameAsTheLinksOfTmsLinkAndIssue() throws NoSuchMethodException {
+        final String tmsPattern = System.getProperty(TMS_PATTERN);
+        final String issuePattern = System.getProperty(ISSUE_PATTERN);
+        System.setProperty(TMS_PATTERN, "https://tms.example.com/browse/{}");
+        System.setProperty(ISSUE_PATTERN, "https://issues.example.com/browse/{}");
+        try {
+            final Set<String> links = linksOf(AnnotatedClass.class.getMethod("linkedMethod").getAnnotations());
+
+            assertEquals(new TreeSet<>(Arrays.asList( //
+                    "tms:TEST-2 https://tms.example.com/browse/TEST-2", //
+                    "issue:BUG-1 https://issues.example.com/browse/BUG-1", //
+                    "issue:BUG-2 https://issues.example.com/browse/BUG-2")), //
+                    links);
+            assertEquals(linksOf(AnnotatedClass.class.getMethod("allureLinkedMethod").getAnnotations()), links);
+        } finally {
+            restore(TMS_PATTERN, tmsPattern);
+            restore(ISSUE_PATTERN, issuePattern);
+        }
+    }
+
+    @Test
+    public void textAnnotationsTakeASingleString() throws NoSuchMethodException {
         assertEquals(String.class, TestData.class.getMethod("value").getReturnType());
         assertEquals(String.class, TestExpectedResults.class.getMethod("value").getReturnType());
+        assertEquals(String.class, TestDescription.class.getMethod("value").getReturnType());
+    }
+
+    @Test
+    public void testIdTakesOneIdentifierAndTestTicketSeveralTickets() throws NoSuchMethodException {
+        assertEquals(String.class, TestID.class.getMethod("value").getReturnType());
+        assertEquals(String[].class, TestTicket.class.getMethod("value").getReturnType());
     }
 
     @Test
@@ -148,11 +241,33 @@ public class AnnotationsTest {
         assertEquals(6, Techniques.values().length);
     }
 
+    private static List<Class<? extends Annotation>> allAnnotations() {
+        final List<Class<? extends Annotation>> annotations = new ArrayList<>(LABEL_ANNOTATIONS);
+        annotations.addAll(LINK_ANNOTATIONS);
+        return annotations;
+    }
+
     private static Set<String> labelsOf(final Annotation... annotations) {
         final Set<String> labels = new TreeSet<>();
         for (final Label label : AnnotationUtils.getLabels(annotations)) {
             labels.add(label.getName() + "=" + label.getValue());
         }
         return labels;
+    }
+
+    private static Set<String> linksOf(final Annotation... annotations) {
+        final Set<String> links = new TreeSet<>();
+        for (final Link link : AnnotationUtils.getLinks(annotations)) {
+            links.add(link.getType() + ":" + link.getName() + (link.getUrl() == null ? "" : " " + link.getUrl()));
+        }
+        return links;
+    }
+
+    private static void restore(final String property, final String value) {
+        if (value == null) {
+            System.clearProperty(property);
+        } else {
+            System.setProperty(property, value);
+        }
     }
 }

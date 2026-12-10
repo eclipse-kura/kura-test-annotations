@@ -3,23 +3,34 @@
 Eclipse Kura annotations for test traceability.
 
 The annotations trace a test to its specification: the requirements it verifies, its level, the
-EN 50716 techniques it applies, its test data and its expected results. Each one is an
-[Allure](https://allurereport.org/) label annotation, so the Allure report shows them on the test
-and report plugins (e.g. CSV) can turn them into columns.
+EN 50716 techniques it applies, its test data, its expected results, its description, its
+identifier in the test management system and its tickets in the issue tracker. Each one is an
+[Allure](https://allurereport.org/) label or link annotation, so the Allure report shows them on
+the test and report plugins (e.g. CSV) can turn them into columns.
 
-| Annotation                                         | Allure label       | Label value                                             |
-|----------------------------------------------------|--------------------|---------------------------------------------------------|
-| `@Requirement({ "DR-CAN-03", "DR-CAN-04" })`       | `requirement`      | one label per identifier                                |
-| `@TestLevel(Levels.INTEGRATION)`                   | `level`            | `U` (unit), `I` (integration), `T` (target)             |
-| `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique`        | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT` |
-| `@TestData("inputs and procedure")`                | `testData`¹        | the text                                                |
-| `@TestExpectedResults("expected results")`         | `expectedResults`¹ | the text                                                |
+| Annotation                                         | In the Allure report            | Value                                                   |
+|----------------------------------------------------|---------------------------------|---------------------------------------------------------|
+| `@Requirement({ "DR-CAN-03", "DR-CAN-04" })`       | `requirement` label             | one label per identifier                                |
+| `@TestLevel(Levels.INTEGRATION)`                   | `level` label                   | `U` (unit), `I` (integration), `T` (target)             |
+| `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique` label               | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT` |
+| `@TestData("inputs and procedure")`                | `testData` label¹               | the text                                                |
+| `@TestExpectedResults("expected results")`         | `expectedResults` label¹        | the text                                                |
+| `@TestDescription("what the test verifies")`       | description²                    | the text, in Markdown                                   |
+| `@TestID("KURA-T-1234")`                           | `tms` link, like `@TmsLink`³    | the identifier                                          |
+| `@TestTicket({ "KURA-987", "KURA-988" })`          | `issue` links, like `@Issue`³   | one link per ticket                                     |
 
 ¹ With the Java 21 variant and allure-java 3.2.0 or later, the test data and the expected results
 are the test's **Precondition** and **Expected result** sections instead of labels: see
 [Test data and expected results in the report](#test-data-and-expected-results-in-the-report).
 
-Each annotation goes on a test method or on its class.
+² The same as Allure's [`@Description`](https://allurereport.org/docs/junit4-reference/#description),
+in both variants: see [Description in the report](#description-in-the-report).
+
+³ The same as Allure's [`@TmsLink` and `@Issue`](https://allurereport.org/docs/junit4-reference/#link):
+see [Test ID and tickets in the report](#test-id-and-tickets-in-the-report).
+
+Each annotation goes on a test method or on its class, except `@TestDescription`, which goes on the
+method only, like Allure's `@Description`.
 
 ## Test data and expected results in the report
 
@@ -48,6 +59,30 @@ precondition and its `expectedResults` label to the expected result:
 Allure 2 has no precondition and no expected result, so the Java 8 variant keeps the labels. The
 report needs Allure 3 report 3.22.0 or later to show the sections.
 
+## Description in the report
+
+Allure reads the description of a test only from its own `@Description` annotation, so
+`@TestDescription` cannot simply wrap it. It is a `description` label instead, and both variants
+have an Allure listener, which Allure finds by itself through `ServiceLoader` (nothing to
+configure), that moves the label to the description of the test when the test stops:
+
+- the text is Markdown, like with `@Description`;
+- a description set with Allure's `@Description`, or with `Allure.description(...)` or
+  `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
+  text is not lost.
+
+## Test ID and tickets in the report
+
+`@TestID` and `@TestTicket` are Allure link annotations of the same types as Allure's `@TmsLink`
+(`tms`) and `@Issue` (`issue`), so Allure makes the same links from them: each named after the
+identifier or the ticket, with the URL made from a pattern, for example in `allure.properties` on
+the test class path:
+
+```properties
+allure.link.tms.pattern=https://jira.example.com/browse/{}
+allure.link.issue.pattern=https://jira.example.com/browse/{}
+```
+
 ## Variants
 
 The same sources are built twice, like JetBrains'
@@ -61,13 +96,14 @@ The same sources are built twice, like JetBrains'
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
 the same API in the package `org.eclipse.kura.test.annotations`, and both are OSGi bundles
 (`Bundle-SymbolicName: org.eclipse.kura.test.annotations`). The Java 21 jar is also a named JPMS
-module, `org.eclipse.kura.test.annotations`. It also holds the Allure listener that shows the test
-data and the expected results as sections (in a package that is not exported), registered in
-`META-INF/services` and in `module-info`.
+module, `org.eclipse.kura.test.annotations`. Both jars also hold the Allure listener that moves the
+description to its place, and the Java 21 jar the one that shows the test data and the expected
+results as sections. The listeners are in a package that is not exported, registered in
+`META-INF/services` and, in the Java 21 jar, in `module-info`.
 
 Allure is an **optional** dependency (`provided` scope, `resolution:=optional` import). The project
 that runs the tests brings its own Allure. Without Allure on the class path the annotations still
-compile and can be read by reflection; they just add no label.
+compile and can be read by reflection; they just add no label or link.
 
 ## Usage
 
@@ -102,6 +138,9 @@ All annotations are in the package `org.eclipse.kura.test.annotations`; the enum
 public class ByteOrderTest {
 
     @Test
+    @TestID("KURA-T-1234")
+    @TestTicket("KURA-987")
+    @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
     @TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
             + "frame with payload 01 02 received, then read")
     @TestExpectedResults("The channel reads 513 (0x0201) with SUCCESS")
@@ -138,25 +177,31 @@ Bundle-ClassPath: .,
  lib/kura-test-annotations-java8.jar
 ```
 
-With the Java 21 variant (`kura-test-annotations`), embedding also lets Allure find the listener
-that moves the test data and the expected results to their sections: Allure loads it through
-`ServiceLoader` with the thread's context class loader, which must see the embedded jar's
-`META-INF/services`. If it cannot, the two stay labels.
+Embedding also lets Allure find the listeners of the annotations, which move the description (and,
+with the Java 21 variant, the test data and the expected results) to their place: Allure loads them
+through `ServiceLoader` with the thread's context class loader, which must see the embedded jar's
+`META-INF/services`. If it cannot, they stay labels.
 
 ### Allure report (CSV columns)
 
-With the Allure 3 report, the labels can be turned into CSV columns in `allurerc.mjs`. The test data
-and the expected results are in `tr.precondition` and `tr.expectedResult` when the Java 21 variant
-moved them there, and in their labels otherwise, so read the field first and fall back to the label:
+With the Allure 3 report, the labels and the links can be turned into CSV columns in
+`allurerc.mjs`. The description, the test data and the expected results are in `tr.description`,
+`tr.precondition` and `tr.expectedResult` when the listeners moved them there, and in their labels
+otherwise, so read the field first and fall back to the label:
 
 ```js
 const label = (name) => (tr) =>
   tr.labels.filter((l) => l.name === name).map((l) => l.value).join(",");
+const links = (type) => (tr) =>
+  tr.links.filter((l) => l.type === type).map((l) => l.name).join(",");
 
 // in plugins.csv.options.fields
+{ header: "Test ID",          accessor: links("tms") },
+{ header: "Tickets",          accessor: links("issue") },
 { header: "Requirements",     accessor: label("requirement") },
 { header: "Level",            accessor: label("level") },
 { header: "Technique",        accessor: label("technique") },
+{ header: "Description",      accessor: (tr) => tr.description ?? label("description")(tr) },
 { header: "Test Data",        accessor: (tr) => tr.precondition ?? label("testData")(tr) },
 { header: "Expected Results", accessor: (tr) => tr.expectedResult ?? label("expectedResults")(tr) },
 ```
@@ -170,8 +215,9 @@ mvn verify
 ```
 
 The tests in `src/test/java` run once per variant, against Allure 2 and against Allure 3, and check
-the labels Allure reads from the annotations. The tests in `java21/src/test/java` run on the Java 21
-variant only and check the listener, up to the result Allure writes.
+the labels and links Allure reads from the annotations and the description listener. The tests in
+`java8/src/test/java` and `java21/src/test/java` run on one variant only and check its listeners up
+to the result Allure writes.
 
 ## Continuous integration and deployment
 

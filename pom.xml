@@ -207,8 +207,8 @@ Bundle-License: EPL-2.0;link="https://www.eclipse.org/legal/epl-2.0/"
 Bundle-DocURL: https://github.com/eclipse-kura/kura-test-annotations
 Automatic-Module-Name: org.eclipse.kura.test.annotations
 Export-Package: org.eclipse.kura.test.annotations;version="${annotations.package.version}"
-# Allure is optional: without it the annotations add no label (and the listener of the Java 21
-# variant, which also imports io.qameta.allure.listener and io.qameta.allure.model, is never loaded)
+# Allure is optional: without it the annotations add no label or link (and the listeners, which
+# also import io.qameta.allure.listener and io.qameta.allure.model, are never loaded)
 Import-Package: io.qameta.allure.*;resolution:=optional,*
 -noextraheaders: true
 # no java.* imports: frameworks before OSGi R7 refuse them

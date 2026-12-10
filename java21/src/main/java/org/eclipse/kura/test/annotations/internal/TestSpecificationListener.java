@@ -14,21 +14,10 @@
 
 package org.eclipse.kura.test.annotations.internal;
 
-import java.lang.annotation.Annotation;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
-
 import org.eclipse.kura.test.annotations.TestData;
 import org.eclipse.kura.test.annotations.TestExpectedResults;
 
-import io.qameta.allure.LabelAnnotation;
 import io.qameta.allure.listener.TestLifecycleListener;
-import io.qameta.allure.model.Label;
 import io.qameta.allure.model.TestResult;
 
 /**
@@ -53,8 +42,8 @@ public class TestSpecificationListener implements TestLifecycleListener {
 
     private static final boolean SUPPORTED = isSupported();
 
-    private static final String TEST_DATA = labelName(TestData.class);
-    private static final String EXPECTED_RESULTS = labelName(TestExpectedResults.class);
+    private static final String TEST_DATA = Labels.nameOf(TestData.class);
+    private static final String EXPECTED_RESULTS = Labels.nameOf(TestExpectedResults.class);
 
     /**
      * Called by {@link java.util.ServiceLoader}.
@@ -68,42 +57,8 @@ public class TestSpecificationListener implements TestLifecycleListener {
         if (!SUPPORTED) {
             return;
         }
-        moveLabel(result, TEST_DATA, TestResult::getPrecondition, TestResult::setPrecondition);
-        moveLabel(result, EXPECTED_RESULTS, TestResult::getExpectedResult, TestResult::setExpectedResult);
-    }
-
-    private static void moveLabel(final TestResult result, final String labelName,
-            final Function<TestResult, String> getter, final BiConsumer<TestResult, String> setter) {
-        final List<Label> labels = result.getLabels();
-        if (labels == null || getter.apply(result) != null) {
-            return;
-        }
-
-        // the class and the method may both carry the annotation: keep both texts
-        final Set<String> values = new LinkedHashSet<>();
-        final List<Label> others = new ArrayList<>(labels.size());
-        for (final Label label : labels) {
-            if (label != null && labelName.equals(label.getName())) {
-                if (label.getValue() != null) {
-                    values.add(label.getValue());
-                }
-            } else {
-                others.add(label);
-            }
-        }
-        if (others.size() == labels.size()) {
-            return;
-        }
-
-        if (!values.isEmpty()) {
-            setter.accept(result, String.join("\n\n", values));
-        }
-        // the list may be immutable: replace it rather than remove from it
-        result.setLabels(others);
-    }
-
-    private static String labelName(final Class<? extends Annotation> annotation) {
-        return Objects.requireNonNull(annotation.getAnnotation(LabelAnnotation.class), annotation.getName()).name();
+        Labels.move(result, TEST_DATA, TestResult::getPrecondition, TestResult::setPrecondition);
+        Labels.move(result, EXPECTED_RESULTS, TestResult::getExpectedResult, TestResult::setExpectedResult);
     }
 
     private static boolean isSupported() {

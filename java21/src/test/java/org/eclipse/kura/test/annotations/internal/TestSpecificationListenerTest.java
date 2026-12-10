@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.eclipse.kura.test.annotations.Requirement;
 import org.eclipse.kura.test.annotations.TestData;
+import org.eclipse.kura.test.annotations.TestDescription;
 import org.eclipse.kura.test.annotations.TestExpectedResults;
 import org.junit.Test;
 
@@ -51,6 +52,7 @@ public class TestSpecificationListenerTest {
 
         @TestData("method input")
         @TestExpectedResults("method result")
+        @TestDescription("method description")
         public void annotatedMethod() {
             // only its annotations are read
         }
@@ -114,7 +116,7 @@ public class TestSpecificationListenerTest {
     }
 
     @Test
-    public void allureLoadsTheListenerAndWritesTheSections() throws NoSuchMethodException {
+    public void allureLoadsTheListenersAndWritesTheSections() throws NoSuchMethodException {
         final RecordingWriter writer = new RecordingWriter();
         final AllureLifecycle lifecycle = new AllureLifecycle(writer);
 
@@ -132,6 +134,7 @@ public class TestSpecificationListenerTest {
         assertNotNull("no test result written", writer.written);
         assertEquals("method input\n\nclass input", writer.written.getPrecondition());
         assertEquals("method result\n\nclass result", writer.written.getExpectedResult());
+        assertEquals("method description", writer.written.getDescription());
         assertEquals(List.of("requirement=DR-X-01"), labelsOf(writer.written));
     }
 
