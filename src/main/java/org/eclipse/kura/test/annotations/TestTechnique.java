@@ -71,6 +71,8 @@ public @interface TestTechnique {
         EC("EC"),
         /** Test case execution from boundary value analysis (D.4). */
         BVA("BVA"),
+        /** Test case execution from error guessing (D.20). */
+        EG("EG"),
         /** Error seeding / fault injection (D.21). */
         ES("ES"),
         /** Interface testing (D.34). */

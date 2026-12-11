@@ -235,10 +235,11 @@ public class AnnotationsTest {
         assertEquals("FT", Techniques.FT.toString());
         assertEquals("EC", Techniques.EC.toString());
         assertEquals("BVA", Techniques.BVA.toString());
+        assertEquals("EG", Techniques.EG.toString());
         assertEquals("ES", Techniques.ES.toString());
         assertEquals("IT", Techniques.IT.toString());
         assertEquals("PT", Techniques.PT.toString());
-        assertEquals(6, Techniques.values().length);
+        assertEquals(7, Techniques.values().length);
     }
 
     private static List<Class<? extends Annotation>> allAnnotations() {

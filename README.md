@@ -8,16 +8,16 @@ identifier in the test management system and its issues in the issue tracker. Ea
 [Allure](https://allurereport.org/) label or link annotation, so the Allure report shows them on
 the test and report plugins (e.g. CSV) can turn them into columns.
 
-| Annotation                                         | In the Allure report            | Value                                                   |
-|----------------------------------------------------|---------------------------------|---------------------------------------------------------|
-| `@TestRequirement({ "DR-CAN-03", "DR-CAN-04" })`   | `requirement` label             | one label per identifier                                |
-| `@TestLevel(Levels.INTEGRATION)`                   | `level` label                   | `U` (unit), `I` (integration), `T` (end-to-end)         |
-| `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique` label               | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT` |
-| `@TestData("inputs and procedure")`                | `testData` label¹               | the text                                                |
-| `@TestExpectedResults("expected results")`         | `expectedResults` label¹        | the text                                                |
-| `@TestDescription("what the test verifies")`       | description²                    | the text, in Markdown                                   |
-| `@TestId("KURA-T-1234")`                           | `tms` link, like `@TmsLink`³    | the identifier                                          |
-| `@TestIssue({ "KURA-987", "KURA-988" })`           | `issue` links, like `@Issue`³   | one link per issue                                      |
+| Annotation                                         | In the Allure report            | Value                                                         |
+|----------------------------------------------------|---------------------------------|---------------------------------------------------------------|
+| `@TestRequirement({ "DR-CAN-03", "DR-CAN-04" })`   | `requirement` label             | one label per identifier                                      |
+| `@TestLevel(Levels.INTEGRATION)`                   | `level` label                   | `U` (unit), `I` (integration), `T` (end-to-end)               |
+| `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique` label               | one label per code: `FT`, `EC`, `BVA`, `EG`, `ES`, `IT`, `PT` |
+| `@TestData("inputs and procedure")`                | `testData` label¹               | the text                                                      |
+| `@TestExpectedResults("expected results")`         | `expectedResults` label¹        | the text                                                      |
+| `@TestDescription("what the test verifies")`       | description²                    | the text, in Markdown                                         |
+| `@TestId("KURA-T-1234")`                           | `tms` link, like `@TmsLink`³    | the identifier                                                |
+| `@TestIssue({ "KURA-987", "KURA-988" })`           | `issue` links, like `@Issue`³   | one link per issue                                            |
 
 ¹ With the Java 21 variant and allure-java 3.2.0 or later, the test data and the expected results
 are the test's **Precondition** and **Expected result** sections instead of labels: see
