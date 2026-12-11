@@ -87,8 +87,7 @@ allure.link.issue.pattern=https://jira.example.com/browse/{}
 
 ## Variants
 
-The same sources are built twice, like JetBrains'
-[`annotations` / `annotations-java5`](https://github.com/JetBrains/java-annotations):
+The same sources are built twice: one time for Allure 2.x and one for Allure 3.x.
 
 | Artifact                                       | Bytecode | Built against | For                      |
 |------------------------------------------------|----------|---------------|--------------------------|
