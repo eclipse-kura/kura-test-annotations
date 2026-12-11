@@ -55,20 +55,30 @@ public @interface TestTechnique {
     /**
      * The EN 50716 techniques a test can apply. The {@link #toString()} of each
      * is the code reported as the {@code technique} label in Allure.
+     *
+     * <p>
+     * The tables and clauses cited for each technique are those of
+     * NEK EN 50716:2023.
      */
     enum Techniques {
 
-        /** Functional testing. */
+        /**
+         * Functional (black-box) test from the specification (Table A.13,
+         * D.24/D.34).
+         */
         FT("FT"),
-        /** Equivalence classes. */
+        /** Equivalence classes and input partition testing (D.18). */
         EC("EC"),
-        /** Boundary value analysis. */
+        /** Test case execution from boundary value analysis (D.4). */
         BVA("BVA"),
-        /** Error seeding. */
+        /** Error seeding / fault injection (D.21). */
         ES("ES"),
-        /** Interface testing. */
+        /** Interface testing (D.34). */
         IT("IT"),
-        /** Performance testing. */
+        /**
+         * Performance testing: response timing and memory constraints,
+         * performance requirements (Table A.18, D.45, D.40).
+         */
         PT("PT");
 
         private final String code;
