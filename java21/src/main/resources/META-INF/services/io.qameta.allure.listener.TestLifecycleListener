@@ -1,0 +1,2 @@
+org.eclipse.kura.test.annotations.internal.TestSpecificationListener
+org.eclipse.kura.test.annotations.internal.TestDescriptionListener
