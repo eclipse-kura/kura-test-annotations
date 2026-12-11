@@ -24,13 +24,13 @@ are the test's **Precondition** and **Expected result** sections instead of labe
 [Test data and expected results in the report](#test-data-and-expected-results-in-the-report).
 
 ² The same as Allure's [`@Description`](https://allurereport.org/docs/junit4-reference/#description),
-in both variants: see [Description in the report](#description-in-the-report).
+in both variants, except that it can also go on the class: see
+[Description in the report](#description-in-the-report).
 
 ³ The same as Allure's [`@TmsLink` and `@Issue`](https://allurereport.org/docs/junit4-reference/#link):
 see [Test ID and issues in the report](#test-id-and-issues-in-the-report).
 
-Each annotation goes on a test method or on its class, except `@TestDescription`, which goes on the
-method only, like Allure's `@Description`.
+Each annotation goes on a test method or on its class.
 
 ## Test data and expected results in the report
 
@@ -67,6 +67,8 @@ have an Allure listener, which Allure finds by itself through `ServiceLoader` (n
 configure), that moves the label to the description of the test when the test stops:
 
 - the text is Markdown, like with `@Description`;
+- when the class and the method both carry the annotation, both texts are kept, as separate
+  paragraphs (Allure's `@Description` goes on the method only);
 - a description set with Allure's `@Description`, or with `Allure.description(...)` or
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
   text is not lost.

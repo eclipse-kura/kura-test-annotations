@@ -15,6 +15,7 @@
 package org.eclipse.kura.test.annotations;
 
 import static java.lang.annotation.ElementType.METHOD;
+import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -25,7 +26,7 @@ import io.qameta.allure.LabelAnnotation;
 
 /**
  * The human-readable description of a test: what it verifies and how. Put it
- * on the test method.
+ * on the test method, or on its class when every test of the class shares it.
  *
  * <p>
  * It is a wrapper of {@code io.qameta.allure.Description}: in the Allure
@@ -33,10 +34,12 @@ import io.qameta.allure.LabelAnnotation;
  * reads only its own annotation for the description, so this one is the
  * {@code description} label of the test, which a listener of the annotations
  * (found by Allure through {@code ServiceLoader}) moves to the description when
- * the test stops. If Allure does not load the listener, it stays the label. A
- * description set with {@code io.qameta.allure.Description} or with
- * {@code Allure.description(...)} takes its place, and the label then stays,
- * so its text is not lost.
+ * the test stops. If Allure does not load the listener, it stays the label.
+ * Unlike {@code io.qameta.allure.Description}, which goes on methods only, it
+ * can go on the class: when the class and the method both carry it, the two
+ * texts are kept, as separate paragraphs. A description set with
+ * {@code io.qameta.allure.Description} or with {@code Allure.description(...)}
+ * takes its place, and the label then stays, so its text is not lost.
  *
  * <pre>
  * &#64;Test
@@ -46,7 +49,7 @@ import io.qameta.allure.LabelAnnotation;
  */
 @Documented
 @Retention(RUNTIME)
-@Target(METHOD)
+@Target({ TYPE, METHOD })
 @LabelAnnotation(name = "description")
 public @interface TestDescription {
 

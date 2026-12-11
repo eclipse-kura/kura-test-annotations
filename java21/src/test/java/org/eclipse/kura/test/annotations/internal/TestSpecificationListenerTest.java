@@ -48,6 +48,7 @@ public class TestSpecificationListenerTest {
     @TestRequirement("DR-X-01")
     @TestData("class input")
     @TestExpectedResults("class result")
+    @TestDescription("class description")
     static class AnnotatedClass {
 
         @TestData("method input")
@@ -134,7 +135,7 @@ public class TestSpecificationListenerTest {
         assertNotNull("no test result written", writer.written);
         assertEquals("method input\n\nclass input", writer.written.getPrecondition());
         assertEquals("method result\n\nclass result", writer.written.getExpectedResult());
-        assertEquals("method description", writer.written.getDescription());
+        assertEquals("method description\n\nclass description", writer.written.getDescription());
         assertEquals(List.of("requirement=DR-X-01"), labelsOf(writer.written));
     }
 

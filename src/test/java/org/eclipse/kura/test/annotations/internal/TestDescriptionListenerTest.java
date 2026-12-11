@@ -51,6 +51,17 @@ public class TestDescriptionListenerTest {
     }
 
     @Test
+    public void textsOfClassAndMethodAreJoinedAsParagraphs() {
+        final TestResult result = resultWith(label("description", "method"), label("description", "class"),
+                label("description", "method"));
+
+        this.listener.beforeTestStop(result);
+
+        assertEquals("method\n\nclass", result.getDescription());
+        assertEquals(Collections.emptyList(), labelsOf(result));
+    }
+
+    @Test
     public void descriptionSetByAllureIsKeptWithTheLabel() {
         final TestResult result = resultWith(label("description", "what it verifies"));
         result.setDescription("set by @Description");

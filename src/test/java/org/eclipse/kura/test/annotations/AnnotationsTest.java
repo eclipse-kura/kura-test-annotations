@@ -68,6 +68,7 @@ public class AnnotationsTest {
     @TestLevel(Levels.INTEGRATION)
     @TestData("class input")
     @TestExpectedResults("class result")
+    @TestDescription("class description")
     @TestId("TEST-1")
     @TestIssue({ "BUG-1", "BUG-2" })
     static class AnnotatedClass {
@@ -107,10 +108,8 @@ public class AnnotationsTest {
 
             final Target target = annotation.getAnnotation(Target.class);
             assertNotNull(annotation.getSimpleName() + " has no @Target", target);
-            // like io.qameta.allure.Description, which goes on methods only
-            final ElementType[] targets = annotation == TestDescription.class ? new ElementType[] { ElementType.METHOD }
-                    : new ElementType[] { ElementType.TYPE, ElementType.METHOD };
-            assertArrayEquals(annotation.getSimpleName(), targets, target.value());
+            assertArrayEquals(annotation.getSimpleName(), new ElementType[] { ElementType.TYPE, ElementType.METHOD },
+                    target.value());
 
             assertTrue(annotation.getSimpleName() + " is not @Documented",
                     annotation.isAnnotationPresent(Documented.class));
@@ -151,7 +150,8 @@ public class AnnotationsTest {
                 "technique=EC", //
                 "level=I", //
                 "testData=class input", //
-                "expectedResults=class result")), //
+                "expectedResults=class result", //
+                "description=class description")), //
                 labelsOf(AnnotatedClass.class.getAnnotations()));
     }
 
