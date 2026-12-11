@@ -25,8 +25,8 @@ import java.lang.annotation.Target;
 import io.qameta.allure.LabelAnnotation;
 
 /**
- * The level a test runs at: unit, integration or on the target. Put it on the
- * test method or on its class.
+ * The level a test runs at: unit, integration or end-to-end on the target. Put
+ * it on the test method or on its class.
  *
  * <p>
  * In the Allure report the level is the {@code level} label of the test, with
@@ -45,7 +45,7 @@ public @interface TestLevel {
 
     /**
      * The level: {@link Levels#UNIT}, {@link Levels#INTEGRATION} or
-     * {@link Levels#TARGET}.
+     * {@link Levels#E2E}.
      *
      * @return the level of the test
      */

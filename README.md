@@ -11,7 +11,7 @@ the test and report plugins (e.g. CSV) can turn them into columns.
 | Annotation                                         | In the Allure report            | Value                                                   |
 |----------------------------------------------------|---------------------------------|---------------------------------------------------------|
 | `@TestRequirement({ "DR-CAN-03", "DR-CAN-04" })`   | `requirement` label             | one label per identifier                                |
-| `@TestLevel(Levels.INTEGRATION)`                   | `level` label                   | `U` (unit), `I` (integration), `T` (target)             |
+| `@TestLevel(Levels.INTEGRATION)`                   | `level` label                   | `U` (unit), `I` (integration), `T` (end-to-end)         |
 | `@TestTechnique({ Techniques.FT, Techniques.EC })` | `technique` label               | one label per code: `FT`, `EC`, `BVA`, `ES`, `IT`, `PT` |
 | `@TestData("inputs and procedure")`                | `testData` label¹               | the text                                                |
 | `@TestExpectedResults("expected results")`         | `expectedResults` label¹        | the text                                                |

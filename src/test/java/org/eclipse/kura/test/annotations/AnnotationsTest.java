@@ -226,7 +226,7 @@ public class AnnotationsTest {
     public void levelsAreReportedByCode() {
         assertEquals("U", Levels.UNIT.toString());
         assertEquals("I", Levels.INTEGRATION.toString());
-        assertEquals("T", Levels.TARGET.toString());
+        assertEquals("T", Levels.E2E.toString());
         assertEquals(3, Levels.values().length);
     }
 
