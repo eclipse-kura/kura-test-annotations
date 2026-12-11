@@ -61,8 +61,8 @@ public @interface TestLevel {
         UNIT("U"),
         /** Integration test. */
         INTEGRATION("I"),
-        /** Test on the target. */
-        TARGET("T");
+        /** End-to-end testing on target. */
+        E2E("T");
 
         private final String code;
 
