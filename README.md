@@ -101,6 +101,12 @@ Allure is an **optional** dependency (`provided` scope, `resolution:=optional` i
 that runs the tests brings its own Allure. Without Allure on the class path the annotations still
 compile and can be read by reflection; they just add no label or link.
 
+On the module path, the Java 21 jar needs Allure: its `module-info` provides the listeners as
+`io.qameta.allure.listener.TestLifecycleListener` services, so the module `io.qameta.allure.commons`
+must be resolved too. It is when another module requires it, as Allure's adapters do (for example
+`io.qameta.allure.junit4`); otherwise add `--add-modules io.qameta.allure.commons`. Without it the
+JVM does not start.
+
 ## Usage
 
 ### Maven / surefire

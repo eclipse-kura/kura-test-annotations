@@ -20,11 +20,12 @@ module org.eclipse.kura.test.annotations {
 
     exports org.eclipse.kura.test.annotations;
 
-    // Allure is optional: without it the annotations just add no label
+    // Allure is optional on the class path: without it the annotations just add no label
     requires static io.qameta.allure.commons;
 
     // move the test data, expected results and description labels into Allure's precondition,
-    // expected result and description
+    // expected result and description. On the module path this needs Allure: the JVM does not
+    // start unless io.qameta.allure.commons is resolved too (see the README)
     provides io.qameta.allure.listener.TestLifecycleListener
             with org.eclipse.kura.test.annotations.internal.TestSpecificationListener,
             org.eclipse.kura.test.annotations.internal.TestDescriptionListener;
