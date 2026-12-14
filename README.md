@@ -53,7 +53,7 @@ precondition and its `expectedResults` label to the expected result:
 | Variant | allure-java at run time | `@TestData` / `@TestExpectedResults` in the report |
 |---------|-------------------------|----------------------------------------------------|
 | Java 21 | 3.2.0 or later          | Precondition / Expected result sections            |
-| Java 8  | 2.x                     | `testData` / `expectedResults` labels              |
+| Java 8  | 2.12.0 or later         | `testData` / `expectedResults` labels              |
 
 The Java 21 variant **requires allure-java 3.2.0 or later**, the first with a precondition and an
 expected result. With an older Allure 3 the listener refuses to load, so Allure fails to start
@@ -138,7 +138,7 @@ The same sources are built twice: one time for Allure 2.x and one for Allure 3.x
 
 | Artifact                                       | Bytecode | Built against | For                      |
 |------------------------------------------------|----------|---------------|--------------------------|
-| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.x    | Kura 5 / ESF 7 (Java 8)  |
+| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 / ESF 7 (Java 8)  |
 | `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 / ESF 8 (Java 21) |
 
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
@@ -152,9 +152,11 @@ results as sections. The listeners are in a package that is not exported, regist
 `META-INF/services` and, in the Java 21 jar, in `module-info`.
 
 Allure is **required** at run time, but the project that runs the tests brings its own version: the
-dependency has `provided` scope. That version must be 2.x for the Java 8 variant and **3.2.0 or
-later** for the Java 21 variant. The OSGi bundles import Allure's packages, and the JPMS module
-requires `io.qameta.allure.commons`.
+dependency has `provided` scope. That version must be **2.12.0 or later** for the Java 8 variant,
+the first 2.x with the `LinkAnnotation` that `@TestId` and `@TestIssue` use, and **3.2.0 or later**
+for the Java 21 variant. A project on an older Allure 2 still compiles against the Java 8 jar, so
+check its version: nothing warns about it at build time. The OSGi bundles import Allure's packages,
+and the JPMS module requires `io.qameta.allure.commons`.
 
 ## Usage
 

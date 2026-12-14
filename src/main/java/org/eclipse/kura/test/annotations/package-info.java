@@ -37,7 +37,7 @@
  * test data and the expected results from their labels to the
  * <em>Precondition</em> and <em>Expected result</em> sections of the test,
  * which suit long text. The annotations need Allure at run time: allure-java
- * 2.x for the Java 8 variant, 3.2.0 or later for the Java 21 one.
+ * 2.12.0 or later for the Java 8 variant, 3.2.0 or later for the Java 21 one.
  *
  * <p>
  * A parametrized test, whose test data and expected results differ for each
