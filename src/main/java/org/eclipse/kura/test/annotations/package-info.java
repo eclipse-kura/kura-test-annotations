@@ -36,8 +36,6 @@
  * {@code io.qameta.allure.Description}. With allure-java 3.2.0 or later, the
  * Java 21 variant also moves the test data and the expected results from their
  * labels to the <em>Precondition</em> and <em>Expected result</em> sections of
- * the test, which suit long text. Allure is an optional dependency: without it
- * on the class path the annotations still compile and can be read by
- * reflection, they just add no label or link.
+ * the test, which suit long text. The annotations need Allure at run time.
  */
 package org.eclipse.kura.test.annotations;

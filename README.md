@@ -97,15 +97,9 @@ description to its place, and the Java 21 jar the one that shows the test data a
 results as sections. The listeners are in a package that is not exported, registered in
 `META-INF/services` and, in the Java 21 jar, in `module-info`.
 
-Allure is an **optional** dependency (`provided` scope, `resolution:=optional` import). The project
-that runs the tests brings its own Allure. Without Allure on the class path the annotations still
-compile and can be read by reflection; they just add no label or link.
-
-On the module path, the Java 21 jar needs Allure: its `module-info` provides the listeners as
-`io.qameta.allure.listener.TestLifecycleListener` services, so the module `io.qameta.allure.commons`
-must be resolved too. It is when another module requires it, as Allure's adapters do (for example
-`io.qameta.allure.junit4`); otherwise add `--add-modules io.qameta.allure.commons`. Without it the
-JVM does not start.
+Allure is **required** at run time, but the project that runs the tests brings its own version: the
+dependency has `provided` scope. The OSGi bundles import Allure's packages, and the JPMS module
+requires `io.qameta.allure.commons`.
 
 ## Usage
 
@@ -154,9 +148,10 @@ public class ByteOrderTest {
 
 The JVM reads a meta-annotation, here Allure's `@LabelAnnotation`, through the class loader of the
 bundle that defines the annotation. Test fragments built with Tycho usually embed the Allure jars
-(they have no OSGi headers) in `lib/` on their `Bundle-ClassPath`, so Allure is not exported. If the
-annotations were resolved as a separate bundle, they could not see `io.qameta.allure.LabelAnnotation`
-and **the labels would be silently dropped**.
+(they have no OSGi headers) in `lib/` on their `Bundle-ClassPath`, so Allure is not exported. As a
+separate bundle, the annotations would not resolve, since they import Allure's packages. If another
+bundle exported a different copy of Allure, they would resolve, but they would not see the embedded
+`io.qameta.allure.LabelAnnotation` and **the labels would be silently dropped**.
 
 So embed the annotations next to the Allure jars, in the same `maven-dependency-plugin` execution:
 
