@@ -45,12 +45,9 @@ public class TestSpecificationListenerTest {
 
     private final TestSpecificationListener listener = new TestSpecificationListener();
 
-    @TestRequirement("DR-X-01")
-    @TestData("class input")
-    @TestExpectedResults("class result")
-    @TestDescription("class description")
-    static class AnnotatedClass {
+    static class AnnotatedMethods {
 
+        @TestRequirement("DR-X-01")
         @TestData("method input")
         @TestExpectedResults("method result")
         @TestDescription("method description")
@@ -84,13 +81,13 @@ public class TestSpecificationListenerTest {
     }
 
     @Test
-    public void textsOfClassAndMethodAreJoinedAsParagraphs() {
-        final TestResult result = resultWith(label("testData", "method input"), label("testData", "class input"),
-                label("testData", "method input"));
+    public void distinctTextsOfSeveralLabelsAreJoinedAsParagraphs() {
+        final TestResult result = resultWith(label("testData", "first input"), label("testData", "second input"),
+                label("testData", "first input"));
 
         this.listener.beforeTestStop(result);
 
-        assertEquals("method input\n\nclass input", result.getPrecondition());
+        assertEquals("first input\n\nsecond input", result.getPrecondition());
         assertEquals(List.of(), labelsOf(result));
     }
 
@@ -121,10 +118,8 @@ public class TestSpecificationListenerTest {
         final RecordingWriter writer = new RecordingWriter();
         final AllureLifecycle lifecycle = new AllureLifecycle(writer);
 
-        // the labels in the order of allure-junit4: the method's, then the class's
         final List<Label> labels = new ArrayList<>(AnnotationUtils
-                .getLabels(AnnotatedClass.class.getMethod("annotatedMethod").getAnnotations()));
-        labels.addAll(AnnotationUtils.getLabels(AnnotatedClass.class.getAnnotations()));
+                .getLabels(AnnotatedMethods.class.getMethod("annotatedMethod").getAnnotations()));
 
         final AllureExternalKey key = AllureExternalKey.random(TestSpecificationListenerTest.class);
         lifecycle.scheduleTest(key, new TestResult().setName("annotatedMethod").setLabels(labels));
@@ -133,9 +128,9 @@ public class TestSpecificationListenerTest {
         lifecycle.writeTest(key);
 
         assertNotNull("no test result written", writer.written);
-        assertEquals("method input\n\nclass input", writer.written.getPrecondition());
-        assertEquals("method result\n\nclass result", writer.written.getExpectedResult());
-        assertEquals("method description\n\nclass description", writer.written.getDescription());
+        assertEquals("method input", writer.written.getPrecondition());
+        assertEquals("method result", writer.written.getExpectedResult());
+        assertEquals("method description", writer.written.getDescription());
         assertEquals(List.of("requirement=DR-X-01"), labelsOf(writer.written));
     }
 

@@ -40,8 +40,7 @@ import io.qameta.allure.util.AnnotationUtils;
  */
 public class TestDescriptionListenerLifecycleTest {
 
-    @TestDescription("class description")
-    static class AnnotatedClass {
+    static class AnnotatedMethods {
 
         @TestRequirement("DR-X-01")
         @TestDescription("method description")
@@ -55,10 +54,8 @@ public class TestDescriptionListenerLifecycleTest {
         final RecordingWriter writer = new RecordingWriter();
         final AllureLifecycle lifecycle = new AllureLifecycle(writer);
 
-        // the labels in the order of allure-junit4: the method's, then the class's
         final List<Label> labels = new ArrayList<>(
-                AnnotationUtils.getLabels(AnnotatedClass.class.getMethod("annotatedMethod").getAnnotations()));
-        labels.addAll(AnnotationUtils.getLabels(AnnotatedClass.class.getAnnotations()));
+                AnnotationUtils.getLabels(AnnotatedMethods.class.getMethod("annotatedMethod").getAnnotations()));
 
         final String uuid = UUID.randomUUID().toString();
         lifecycle.scheduleTestCase(new TestResult().setUuid(uuid).setName("annotatedMethod").setLabels(labels));
@@ -67,7 +64,7 @@ public class TestDescriptionListenerLifecycleTest {
         lifecycle.writeTestCase(uuid);
 
         assertNotNull("no test result written", writer.written);
-        assertEquals("method description\n\nclass description", writer.written.getDescription());
+        assertEquals("method description", writer.written.getDescription());
         assertEquals(Collections.singletonList("requirement=DR-X-01"), labelsOf(writer.written));
     }
 

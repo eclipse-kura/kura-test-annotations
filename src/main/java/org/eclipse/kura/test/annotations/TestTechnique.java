@@ -15,7 +15,6 @@
 package org.eclipse.kura.test.annotations;
 
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -25,8 +24,7 @@ import java.lang.annotation.Target;
 import io.qameta.allure.LabelAnnotation;
 
 /**
- * The EN 50716 techniques a test applies. Put it on the test method or on its
- * class.
+ * The EN 50716 techniques a test applies. Put it on the test method.
  *
  * <p>
  * In the Allure report each technique is a {@code technique} label of the
@@ -34,13 +32,14 @@ import io.qameta.allure.LabelAnnotation;
  * {@code EC}.
  *
  * <pre>
+ * &#64;Test
  * &#64;TestTechnique({ Techniques.FT, Techniques.EC })
- * public class FrameIdFormatTest { ... }
+ * public void acceptsStandardAndExtendedFrameIds() { ... }
  * </pre>
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LabelAnnotation(name = "technique")
 public @interface TestTechnique {
 

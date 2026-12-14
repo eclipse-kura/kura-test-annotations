@@ -16,7 +16,6 @@ package org.eclipse.kura.test.annotations;
 
 import static io.qameta.allure.util.ResultsUtils.TMS_LINK_TYPE;
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -27,7 +26,7 @@ import io.qameta.allure.LinkAnnotation;
 
 /**
  * The identifier of a test in the test management system, eg. the key of its
- * Xray test. Put it on the test method or on its class.
+ * Xray test. Put it on the test method.
  *
  * <p>
  * It is a wrapper of {@code io.qameta.allure.TmsLink}: in the Allure report it
@@ -43,7 +42,7 @@ import io.qameta.allure.LinkAnnotation;
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LinkAnnotation(type = TMS_LINK_TYPE)
 public @interface TestId {
 

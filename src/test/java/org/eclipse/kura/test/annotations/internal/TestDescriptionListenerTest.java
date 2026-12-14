@@ -51,13 +51,13 @@ public class TestDescriptionListenerTest {
     }
 
     @Test
-    public void textsOfClassAndMethodAreJoinedAsParagraphs() {
-        final TestResult result = resultWith(label("description", "method"), label("description", "class"),
-                label("description", "method"));
+    public void distinctTextsOfSeveralLabelsAreJoinedAsParagraphs() {
+        final TestResult result = resultWith(label("description", "first"), label("description", "second"),
+                label("description", "first"));
 
         this.listener.beforeTestStop(result);
 
-        assertEquals("method\n\nclass", result.getDescription());
+        assertEquals("first\n\nsecond", result.getDescription());
         assertEquals(Collections.emptyList(), labelsOf(result));
     }
 

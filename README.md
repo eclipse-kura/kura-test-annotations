@@ -24,13 +24,12 @@ are the test's **Precondition** and **Expected result** sections instead of labe
 [Test data and expected results in the report](#test-data-and-expected-results-in-the-report).
 
 ² The same as Allure's [`@Description`](https://allurereport.org/docs/junit4-reference/#description),
-in both variants, except that it can also go on the class: see
-[Description in the report](#description-in-the-report).
+in both variants: see [Description in the report](#description-in-the-report).
 
 ³ The same as Allure's [`@TmsLink` and `@Issue`](https://allurereport.org/docs/junit4-reference/#link):
 see [Test ID and issues in the report](#test-id-and-issues-in-the-report).
 
-Each annotation goes on a test method or on its class.
+Each annotation goes on a test method.
 
 ## Test data and expected results in the report
 
@@ -44,8 +43,6 @@ The Java 21 variant has an Allure listener, which Allure finds by itself through
 precondition and its `expectedResults` label to the expected result:
 
 - the text is Markdown, so it can hold lists or emphasis;
-- when the class and the method both carry the annotation, both texts are kept, as separate
-  paragraphs;
 - a precondition or expected result set with `Allure.precondition(...)` or
   `Allure.expectedResult(...)` in the test body wins, and the label then stays a label so its text is
   not lost. The annotations in turn win over a value set in a fixture (`@Before`).
@@ -67,8 +64,6 @@ have an Allure listener, which Allure finds by itself through `ServiceLoader` (n
 configure), that moves the label to the description of the test when the test stops:
 
 - the text is Markdown, like with `@Description`;
-- when the class and the method both carry the annotation, both texts are kept, as separate
-  paragraphs (Allure's `@Description` goes on the method only);
 - a description set with Allure's `@Description`, or with `Allure.description(...)` or
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
   text is not lost.
@@ -133,14 +128,14 @@ All annotations are in the package `org.eclipse.kura.test.annotations`; the enum
 (`TestLevel.Levels`, `TestTechnique.Techniques`).
 
 ```java
-@TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
-@TestTechnique(Techniques.EC)
-@TestLevel(Levels.INTEGRATION)
 public class ByteOrderTest {
 
     @Test
     @TestId("KURA-T-1234")
     @TestIssue("KURA-987")
+    @TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
+    @TestTechnique(Techniques.EC)
+    @TestLevel(Levels.INTEGRATION)
     @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
     @TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
             + "frame with payload 01 02 received, then read")

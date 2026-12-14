@@ -15,7 +15,6 @@
 package org.eclipse.kura.test.annotations;
 
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -26,20 +25,21 @@ import io.qameta.allure.LabelAnnotation;
 
 /**
  * The level a test runs at: unit, integration or end-to-end on the target. Put
- * it on the test method or on its class.
+ * it on the test method.
  *
  * <p>
  * In the Allure report the level is the {@code level} label of the test, with
  * the code of the {@link Levels} constant as value, eg. {@code I}.
  *
  * <pre>
+ * &#64;Test
  * &#64;TestLevel(Levels.INTEGRATION)
- * public class ByteOrderTest { ... }
+ * public void readsLittleEndianWord() { ... }
  * </pre>
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LabelAnnotation(name = "level")
 public @interface TestLevel {
 

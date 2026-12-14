@@ -16,7 +16,6 @@ package org.eclipse.kura.test.annotations;
 
 import static io.qameta.allure.util.ResultsUtils.ISSUE_LINK_TYPE;
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -27,7 +26,7 @@ import io.qameta.allure.LinkAnnotation;
 
 /**
  * The issues of the issue tracker a test is about, eg. the bug it reproduces
- * or the story it covers. Put it on the test method or on its class.
+ * or the story it covers. Put it on the test method.
  *
  * <p>
  * It is a wrapper of {@code io.qameta.allure.Issue}: in the Allure report each
@@ -43,7 +42,7 @@ import io.qameta.allure.LinkAnnotation;
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LinkAnnotation(type = ISSUE_LINK_TYPE)
 public @interface TestIssue {
 

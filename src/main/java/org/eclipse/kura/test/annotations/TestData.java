@@ -15,7 +15,6 @@
 package org.eclipse.kura.test.annotations;
 
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -27,8 +26,7 @@ import io.qameta.allure.LabelAnnotation;
 /**
  * The test data of a test: its inputs and the procedure that applies them, as
  * in the "test data" field of an EN 50716 test specification. Put it on the
- * test method, or on its class when every test of the class uses the same
- * data. The outcomes go in {@link TestExpectedResults}.
+ * test method. The outcomes go in {@link TestExpectedResults}.
  *
  * <p>
  * In the Allure report it is the <em>Precondition</em> section of the test,
@@ -36,9 +34,8 @@ import io.qameta.allure.LabelAnnotation;
  * annotations moves the {@code testData} label of the test there with
  * allure-java 3.2.0 or later. Otherwise (Java 8 variant with Allure 2, or
  * Allure 3 before 3.2.0) it stays the {@code testData} label. The text is
- * Markdown. When the class and the method both carry it, the two texts are
- * kept, as separate paragraphs; a precondition set with
- * {@code Allure.precondition(...)} in the test takes its place.
+ * Markdown. A precondition set with {@code Allure.precondition(...)} in the
+ * test takes its place.
  *
  * <pre>
  * &#64;Test
@@ -50,7 +47,7 @@ import io.qameta.allure.LabelAnnotation;
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LabelAnnotation(name = "testData")
 public @interface TestData {
 

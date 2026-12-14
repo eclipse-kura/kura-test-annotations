@@ -40,9 +40,8 @@ final class Labels {
     /**
      * Moves the labels named {@code labelName} into a text field of the result,
      * unless the field is already set: the label then stays, so no text is
-     * lost. When there are several labels (the class and the method may both
-     * carry the annotation), their distinct values are kept, as separate
-     * paragraphs.
+     * lost. When there are several labels, their distinct values are kept, as
+     * separate paragraphs.
      *
      * @param result    the test result
      * @param labelName the name of the labels to move

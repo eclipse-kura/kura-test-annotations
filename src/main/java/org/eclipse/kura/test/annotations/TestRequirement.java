@@ -15,7 +15,6 @@
 package org.eclipse.kura.test.annotations;
 
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -25,8 +24,7 @@ import java.lang.annotation.Target;
 import io.qameta.allure.LabelAnnotation;
 
 /**
- * The requirements verified by a test. Put it on the test method or on its
- * class.
+ * The requirements verified by a test. Put it on the test method.
  *
  * <p>
  * Use it for requirements that are not tracked as issues; a requirement that
@@ -37,13 +35,14 @@ import io.qameta.allure.LabelAnnotation;
  * test.
  *
  * <pre>
+ * &#64;Test
  * &#64;TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
- * public class ByteOrderTest { ... }
+ * public void readsLittleEndianWord() { ... }
  * </pre>
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LabelAnnotation(name = "requirement")
 public @interface TestRequirement {
 

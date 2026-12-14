@@ -15,7 +15,6 @@
 package org.eclipse.kura.test.annotations;
 
 import static java.lang.annotation.ElementType.METHOD;
-import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 import java.lang.annotation.Documented;
@@ -26,8 +25,7 @@ import io.qameta.allure.LabelAnnotation;
 
 /**
  * The results a test expects from its {@link TestData}, as in the "expected
- * results" field of an EN 50716 test specification. Put it on the test method,
- * or on its class when every test of the class expects the same results.
+ * results" field of an EN 50716 test specification. Put it on the test method.
  *
  * <p>
  * In the Allure report it is the <em>Expected result</em> section of the
@@ -35,9 +33,8 @@ import io.qameta.allure.LabelAnnotation;
  * the annotations moves the {@code expectedResults} label of the test there
  * with allure-java 3.2.0 or later. Otherwise (Java 8 variant with Allure 2, or
  * Allure 3 before 3.2.0) it stays the {@code expectedResults} label. The text
- * is Markdown. When the class and the method both carry it, the two texts are
- * kept, as separate paragraphs; an expected result set with
- * {@code Allure.expectedResult(...)} in the test takes its place.
+ * is Markdown. An expected result set with {@code Allure.expectedResult(...)}
+ * in the test takes its place.
  *
  * <pre>
  * &#64;Test
@@ -48,7 +45,7 @@ import io.qameta.allure.LabelAnnotation;
  */
 @Documented
 @Retention(RUNTIME)
-@Target({ TYPE, METHOD })
+@Target(METHOD)
 @LabelAnnotation(name = "expectedResults")
 public @interface TestExpectedResults {
 
