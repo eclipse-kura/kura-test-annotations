@@ -30,11 +30,15 @@ import io.qameta.allure.LabelAnnotation;
  * <p>
  * In the Allure report it is the <em>Expected result</em> section of the
  * test, shown after its steps like the description: the Java 21 variant of
- * the annotations moves the {@code expectedResults} label of the test there
- * with allure-java 3.2.0 or later. Otherwise (Java 8 variant with Allure 2, or
- * Allure 3 before 3.2.0) it stays the {@code expectedResults} label. The text
- * is Markdown. An expected result set with {@code Allure.expectedResult(...)}
- * in the test takes its place.
+ * the annotations moves the {@code expectedResults} label of the test there.
+ * With the Java 8 variant (Allure 2 has no expected result) it stays the
+ * {@code expectedResults} label. The text is Markdown. An expected result set
+ * with {@code Allure.expectedResult(...)} in the test takes its place.
+ *
+ * <p>
+ * The annotation is the same for every run of the method. In a parametrized
+ * test, set the expected results of each parameter set from the test body
+ * with {@link TestSpecification#expectedResults(String, Object...)} instead.
  *
  * <pre>
  * &#64;Test

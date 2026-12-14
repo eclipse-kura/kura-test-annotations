@@ -26,7 +26,9 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -191,6 +193,24 @@ public class AnnotationsTest {
     public void testIdTakesOneIdentifierAndTestIssueSeveralIssues() throws NoSuchMethodException {
         assertEquals(String.class, TestId.class.getMethod("value").getReturnType());
         assertEquals(String[].class, TestIssue.class.getMethod("value").getReturnType());
+    }
+
+    @Test
+    public void testSpecificationIsAStaticFacade() {
+        assertTrue(Modifier.isFinal(TestSpecification.class.getModifiers()));
+        for (final Constructor<?> constructor : TestSpecification.class.getDeclaredConstructors()) {
+            assertTrue(constructor + " is not private", Modifier.isPrivate(constructor.getModifiers()));
+        }
+    }
+
+    @Test
+    public void testSpecificationTakesAFormatAndItsArguments() throws NoSuchMethodException {
+        for (final String name : Arrays.asList("data", "expectedResults")) {
+            final Method method = TestSpecification.class.getMethod(name, String.class, Object[].class);
+            assertTrue(name + " is not static", Modifier.isStatic(method.getModifiers()));
+            assertTrue(name + " is not varargs", method.isVarArgs());
+            assertEquals(name, void.class, method.getReturnType());
+        }
     }
 
     @Test

@@ -92,8 +92,8 @@
         <annotations.package.version>1.0.0</annotations.package.version>
 
         <!-- Allure 3.x needs Java 17, so the Java 8 variant compiles against the 2.x line.
-             Allure is "provided": consumers bring their own version. The Java 21 variant needs 3.2.0,
-             the first with precondition and expected result, to compile its Allure listener. -->
+             Allure is "provided": consumers bring their own version. The Java 21 variant needs 3.2.0
+             or later, the first with precondition and expected result, at compile and at run time. -->
         <allure2.version>2.35.6</allure2.version>
         <allure3.version>3.2.0</allure3.version>
         <junit.version>4.13.2</junit.version>

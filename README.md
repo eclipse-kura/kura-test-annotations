@@ -19,9 +19,11 @@ the test and report plugins (e.g. CSV) can turn them into columns.
 | `@TestId("KURA-T-1234")`                           | `tms` link, like `@TmsLink`³    | the identifier                                                |
 | `@TestIssue({ "KURA-987", "KURA-988" })`           | `issue` links, like `@Issue`³   | one link per issue                                            |
 
-¹ With the Java 21 variant and allure-java 3.2.0 or later, the test data and the expected results
-are the test's **Precondition** and **Expected result** sections instead of labels: see
-[Test data and expected results in the report](#test-data-and-expected-results-in-the-report).
+¹ With the Java 21 variant, the test data and the expected results are the test's
+**Precondition** and **Expected result** sections instead of labels: see
+[Test data and expected results in the report](#test-data-and-expected-results-in-the-report). In
+a parametrized test, set them for each parameter set with `TestSpecification`: see
+[Parametrized tests](#parametrized-tests).
 
 ² The same as Allure's [`@Description`](https://allurereport.org/docs/junit4-reference/#description),
 in both variants: see [Description in the report](#description-in-the-report).
@@ -43,18 +45,68 @@ The Java 21 variant has an Allure listener, which Allure finds by itself through
 precondition and its `expectedResults` label to the expected result:
 
 - the text is Markdown, so it can hold lists or emphasis;
-- a precondition or expected result set with `Allure.precondition(...)` or
-  `Allure.expectedResult(...)` in the test body wins, and the label then stays a label so its text is
-  not lost. The annotations in turn win over a value set in a fixture (`@Before`).
+- a precondition or expected result set with `Allure.precondition(...)`,
+  `Allure.expectedResult(...)` or [`TestSpecification`](#parametrized-tests) in the test body wins,
+  and the label then stays a label so its text is not lost. The annotations in turn win over a
+  value set in a fixture (`@Before`).
 
 | Variant | allure-java at run time | `@TestData` / `@TestExpectedResults` in the report |
 |---------|-------------------------|----------------------------------------------------|
 | Java 21 | 3.2.0 or later          | Precondition / Expected result sections            |
-| Java 21 | 3.0.x, 3.1.x            | `testData` / `expectedResults` labels              |
-| Java 8  | 2.x                     | `testData` / `expectedResults` labels              |
+| Java 8  | 2.12.0 or later         | `testData` / `expectedResults` labels              |
 
-Allure 2 has no precondition and no expected result, so the Java 8 variant keeps the labels. The
-report needs Allure 3 report 3.22.0 or later to show the sections.
+The Java 21 variant **requires allure-java 3.2.0 or later**, the first with a precondition and an
+expected result. With an older Allure 3 the listener refuses to load, so Allure fails to start
+with a `ServiceConfigurationError` whose cause names the Allure found and the version needed.
+Allure 2 has neither field, so the Java 8 variant keeps the labels. The report needs
+Allure 3 report 3.22.0 or later to show the sections.
+
+## Parametrized tests
+
+An annotation is the same for every run of its method, so `@TestData` and `@TestExpectedResults`
+cannot tell the runs of a parametrized test apart (JUnit 4 `Parameterized`, JUnit 5
+`@ParameterizedTest`). Set them from the test body instead, with the parameters of the run, using
+`TestSpecification`:
+
+```java
+@RunWith(Parameterized.class)
+public class ByteOrderTest {
+
+    @Parameters(name = "payload {0}")
+    public static Object[][] frames() {
+        return new Object[][] { { "01 02", 513 }, { "FF 00", 255 } };
+    }
+
+    @Parameter(0)
+    public String payload;
+    @Parameter(1)
+    public int expected;
+
+    @Test
+    @TestId("KURA-T-1234")
+    @TestTechnique(Techniques.EC)
+    @TestLevel(Levels.INTEGRATION)
+    @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
+    public void readsLittleEndianWord() {
+        TestSpecification.data("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier "
+                + "0x123, frame with payload %s received, then read", this.payload);
+        TestSpecification.expectedResults("The channel reads %d with SUCCESS", this.expected);
+        ...
+    }
+}
+```
+
+- `data(format, args...)` and `expectedResults(format, args...)` build the text with
+  `String.format` in `Locale.ROOT`, so the report is the same on every machine (`%.1f` gives
+  `1.5`, never `1,5`). Write `%%` for a literal `%`. The text is Markdown.
+- With the Java 21 variant they are wrappers of `Allure.precondition(...)` and
+  `Allure.expectedResult(...)`: the text is the **Precondition** and the **Expected result** of the
+  run. With the Java 8 variant they add the `testData` and `expectedResults` labels, the same as the
+  annotations.
+- Call each one once, in the test method, and use them **instead of** `@TestData` and
+  `@TestExpectedResults` on that method, not together with them. With the Java 21 variant, the
+  text set from the body wins and the annotation stays a separate label. With the Java 8 variant,
+  the test gets both labels.
 
 ## Description in the report
 
@@ -86,11 +138,13 @@ The same sources are built twice: one time for Allure 2.x and one for Allure 3.x
 
 | Artifact                                       | Bytecode | Built against | For                      |
 |------------------------------------------------|----------|---------------|--------------------------|
-| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.x    | Kura 5 / ESF 7 (Java 8)  |
-| `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.x    | Kura 6 / ESF 8 (Java 21) |
+| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 / ESF 7 (Java 8)  |
+| `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 / ESF 8 (Java 21) |
 
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
-the same API in the package `org.eclipse.kura.test.annotations`, and both are OSGi bundles
+the same API in the package `org.eclipse.kura.test.annotations`: the annotations and
+`TestSpecification`, whose body differs in each variant (`java8/src/main/java` and
+`java21/src/main/java`) since Allure 2 has no precondition. Both jars are OSGi bundles
 (`Bundle-SymbolicName: org.eclipse.kura.test.annotations`). The Java 21 jar is also a named JPMS
 module, `org.eclipse.kura.test.annotations`. Both jars also hold the Allure listener that moves the
 description to its place, and the Java 21 jar the one that shows the test data and the expected
@@ -98,8 +152,11 @@ results as sections. The listeners are in a package that is not exported, regist
 `META-INF/services` and, in the Java 21 jar, in `module-info`.
 
 Allure is **required** at run time, but the project that runs the tests brings its own version: the
-dependency has `provided` scope. The OSGi bundles import Allure's packages, and the JPMS module
-requires `io.qameta.allure.commons`.
+dependency has `provided` scope. That version must be **2.12.0 or later** for the Java 8 variant,
+the first 2.x with the `LinkAnnotation` that `@TestId` and `@TestIssue` use, and **3.2.0 or later**
+for the Java 21 variant. A project on an older Allure 2 still compiles against the Java 8 jar, so
+check its version: nothing warns about it at build time. The OSGi bundles import Allure's packages,
+and the JPMS module requires `io.qameta.allure.commons`.
 
 ## Usage
 
@@ -124,8 +181,9 @@ is not there already:
 </dependency>
 ```
 
-All annotations are in the package `org.eclipse.kura.test.annotations`; the enums are nested
-(`TestLevel.Levels`, `TestTechnique.Techniques`).
+All annotations, and `TestSpecification` for [parametrized tests](#parametrized-tests), are in
+the package `org.eclipse.kura.test.annotations`; the enums are nested (`TestLevel.Levels`,
+`TestTechnique.Techniques`).
 
 ```java
 public class ByteOrderTest {
@@ -213,8 +271,8 @@ mvn verify
 
 The tests in `src/test/java` run once per variant, against Allure 2 and against Allure 3, and check
 the labels and links Allure reads from the annotations and the description listener. The tests in
-`java8/src/test/java` and `java21/src/test/java` run on one variant only and check its listeners up
-to the result Allure writes.
+`java8/src/test/java` and `java21/src/test/java` run on one variant only and check its listeners and
+its `TestSpecification` up to the result Allure writes.
 
 ## Continuous integration and deployment
 
