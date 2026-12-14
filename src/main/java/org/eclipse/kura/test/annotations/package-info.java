@@ -33,9 +33,15 @@
  * test. The other annotations are Allure {@code io.qameta.allure.LabelAnnotation}s,
  * so Allure reports them as labels of the test. A listener of the annotations
  * moves the description from its label to the description of the test, like
- * {@code io.qameta.allure.Description}. With allure-java 3.2.0 or later, the
- * Java 21 variant also moves the test data and the expected results from their
- * labels to the <em>Precondition</em> and <em>Expected result</em> sections of
- * the test, which suit long text. The annotations need Allure at run time.
+ * {@code io.qameta.allure.Description}. The Java 21 variant also moves the
+ * test data and the expected results from their labels to the
+ * <em>Precondition</em> and <em>Expected result</em> sections of the test,
+ * which suit long text. The annotations need Allure at run time: allure-java
+ * 2.x for the Java 8 variant, 3.2.0 or later for the Java 21 one.
+ *
+ * <p>
+ * A parametrized test, whose test data and expected results differ for each
+ * parameter set, sets them from its body with
+ * {@link org.eclipse.kura.test.annotations.TestSpecification} instead.
  */
 package org.eclipse.kura.test.annotations;

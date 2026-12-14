@@ -29,18 +29,14 @@ import io.qameta.allure.model.TestResult;
  * Allure finds it through {@link java.util.ServiceLoader}. It does it when the
  * test stops, before Allure merges the metadata of the fixtures, which only
  * fills what the test left empty. So a precondition set with
- * {@code Allure.precondition(...)} in the test comes first, then
+ * {@code Allure.precondition(...)} or
+ * {@link org.eclipse.kura.test.annotations.TestSpecification#data} in the
+ * test comes first, then
  * {@link TestData}, then a precondition set in a fixture; the same goes for
  * the expected result. A label whose field is already set stays a label, so
  * no text is lost.
- *
- * <p>
- * With Allure before 3.2.0, which has no precondition and no expected result,
- * it does nothing and the labels stay.
  */
 public class TestSpecificationListener implements TestLifecycleListener {
-
-    private static final boolean SUPPORTED = isSupported();
 
     private static final String TEST_DATA = Labels.nameOf(TestData.class);
     private static final String EXPECTED_RESULTS = Labels.nameOf(TestExpectedResults.class);
@@ -54,20 +50,7 @@ public class TestSpecificationListener implements TestLifecycleListener {
 
     @Override
     public void beforeTestStop(final TestResult result) {
-        if (!SUPPORTED) {
-            return;
-        }
         Labels.move(result, TEST_DATA, TestResult::getPrecondition, TestResult::setPrecondition);
         Labels.move(result, EXPECTED_RESULTS, TestResult::getExpectedResult, TestResult::setExpectedResult);
-    }
-
-    private static boolean isSupported() {
-        try {
-            TestResult.class.getMethod("setPrecondition", String.class);
-            TestResult.class.getMethod("setExpectedResult", String.class);
-            return true;
-        } catch (final ReflectiveOperationException | LinkageError e) {
-            return false;
-        }
     }
 }
