@@ -14,6 +14,8 @@
 
 package org.eclipse.kura.test.annotations.internal;
 
+import java.security.CodeSource;
+
 import org.eclipse.kura.test.annotations.TestData;
 import org.eclipse.kura.test.annotations.TestExpectedResults;
 
@@ -35,6 +37,12 @@ import io.qameta.allure.model.TestResult;
  * {@link TestData}, then a precondition set in a fixture; the same goes for
  * the expected result. A label whose field is already set stays a label, so
  * no text is lost.
+ *
+ * <p>
+ * It needs allure-java 3.2.0 or later, the first with a precondition and an
+ * expected result. With an older Allure it cannot be created: Allure then
+ * fails to start, with a message that names the Allure found, rather than
+ * every test failing when it stops.
  */
 public class TestSpecificationListener implements TestLifecycleListener {
 
@@ -43,14 +51,55 @@ public class TestSpecificationListener implements TestLifecycleListener {
 
     /**
      * Called by {@link java.util.ServiceLoader}.
+     *
+     * @throws IllegalStateException if the Allure test result has no
+     *                               precondition or no expected result
      */
     public TestSpecificationListener() {
-        // nothing to set up
+        checkSupported(TestResult.class);
     }
 
     @Override
     public void beforeTestStop(final TestResult result) {
         Labels.move(result, TEST_DATA, TestResult::getPrecondition, TestResult::setPrecondition);
         Labels.move(result, EXPECTED_RESULTS, TestResult::getExpectedResult, TestResult::setExpectedResult);
+    }
+
+    /**
+     * Checks that the test result has the fields that
+     * {@link #beforeTestStop} uses, so that an older Allure fails here, with
+     * a clear message, and not with a {@link NoSuchMethodError} when a test
+     * stops.
+     *
+     * @param resultType the class of the Allure test result
+     * @throws IllegalStateException if it has no precondition or no expected
+     *                               result
+     */
+    static void checkSupported(final Class<?> resultType) {
+        try {
+            resultType.getMethod("getPrecondition");
+            resultType.getMethod("setPrecondition", String.class);
+            resultType.getMethod("getExpectedResult");
+            resultType.getMethod("setExpectedResult", String.class);
+        } catch (final NoSuchMethodException e) {
+            throw new IllegalStateException("kura-test-annotations needs allure-java 3.2.0 or later, but "
+                    + describe(resultType)
+                    + " has no precondition or no expected result. Upgrade allure-java to 3.2.0 or later,"
+                    + " or use kura-test-annotations-java8 with Allure 2.", e);
+        }
+    }
+
+    private static String describe(final Class<?> resultType) {
+        final StringBuilder description = new StringBuilder(resultType.getName());
+        final Package pkg = resultType.getPackage();
+        final String version = pkg == null ? null : pkg.getImplementationVersion();
+        if (version != null) {
+            description.append(' ').append(version);
+        }
+        final CodeSource source = resultType.getProtectionDomain().getCodeSource();
+        if (source != null && source.getLocation() != null) {
+            description.append(" (from ").append(source.getLocation()).append(')');
+        }
+        return description.toString();
     }
 }

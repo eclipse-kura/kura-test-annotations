@@ -55,8 +55,10 @@ precondition and its `expectedResults` label to the expected result:
 | Java 21 | 3.2.0 or later          | Precondition / Expected result sections            |
 | Java 8  | 2.x                     | `testData` / `expectedResults` labels              |
 
-The Java 21 variant **needs allure-java 3.2.0 or later**, the first with a precondition and an
-expected result. Allure 2 has neither, so the Java 8 variant keeps the labels. The report needs
+The Java 21 variant **requires allure-java 3.2.0 or later**, the first with a precondition and an
+expected result. With an older Allure 3 the listener refuses to load, so Allure fails to start
+with a `ServiceConfigurationError` whose cause names the Allure found and the version needed.
+Allure 2 has neither field, so the Java 8 variant keeps the labels. The report needs
 Allure 3 report 3.22.0 or later to show the sections.
 
 ## Parametrized tests

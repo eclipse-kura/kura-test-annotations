@@ -17,6 +17,9 @@ package org.eclipse.kura.test.annotations.internal;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -114,6 +117,23 @@ public class TestSpecificationListenerTest {
     }
 
     @Test
+    public void allureWithPreconditionAndExpectedResultIsSupported() {
+        TestSpecificationListener.checkSupported(TestResult.class);
+    }
+
+    @Test
+    public void allureWithoutPreconditionFailsWithAClearMessage() {
+        final IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> TestSpecificationListener.checkSupported(OldTestResult.class));
+
+        final String expectedStart = "kura-test-annotations needs allure-java 3.2.0 or later, but "
+                + OldTestResult.class.getName();
+        assertTrue(e.getMessage(), e.getMessage().startsWith(expectedStart));
+        assertTrue(e.getMessage(), e.getMessage().contains("has no precondition or no expected result"));
+        assertSame(NoSuchMethodException.class, e.getCause().getClass());
+    }
+
+    @Test
     public void allureLoadsTheListenersAndWritesTheSections() throws NoSuchMethodException {
         final RecordingWriter writer = new RecordingWriter();
         final AllureLifecycle lifecycle = new AllureLifecycle(writer);
@@ -148,6 +168,21 @@ public class TestSpecificationListenerTest {
             labels.add(label.getName() + "=" + label.getValue());
         }
         return labels;
+    }
+
+    /**
+     * A test result with an expected result but no precondition, so the check
+     * must look for every method, not stop at the first one found.
+     */
+    public static final class OldTestResult {
+
+        public String getExpectedResult() {
+            return null;
+        }
+
+        public OldTestResult setExpectedResult(final String expectedResult) {
+            return this;
+        }
     }
 
     private static final class RecordingWriter implements AllureResultsWriter {
