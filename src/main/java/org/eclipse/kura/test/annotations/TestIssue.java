@@ -29,6 +29,11 @@ import io.qameta.allure.LinkAnnotation;
  * or the story it covers. Put it on the test method.
  *
  * <p>
+ * If the tracker has no issue for the test, fall back to
+ * {@link TestRequirement}, with the identifiers of the requirements it
+ * verifies. A test usually has one or the other, not both.
+ *
+ * <p>
  * It is a wrapper of {@code io.qameta.allure.Issue}: in the Allure report each
  * issue is an {@code issue} link of the test, named after its key. Its URL
  * is made from the {@code allure.link.issue.pattern} property of Allure, eg.

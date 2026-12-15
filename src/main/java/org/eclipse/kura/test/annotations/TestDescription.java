@@ -28,6 +28,11 @@ import io.qameta.allure.LabelAnnotation;
  * on the test method.
  *
  * <p>
+ * Use it for a test that has no {@link TestId}. A test with a {@link TestId}
+ * does not need a description, because its test in the test management system
+ * describes it in detail.
+ *
+ * <p>
  * It is a wrapper of {@code io.qameta.allure.Description}: in the Allure
  * report it is the description of the test, and the text is Markdown. Allure
  * reads only its own annotation for the description, so this one is the

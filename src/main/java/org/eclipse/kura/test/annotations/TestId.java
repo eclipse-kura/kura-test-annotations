@@ -29,6 +29,10 @@ import io.qameta.allure.LinkAnnotation;
  * Xray test. Put it on the test method.
  *
  * <p>
+ * A test with an identifier does not need {@link TestDescription}, because
+ * its test in the test management system describes it in detail.
+ *
+ * <p>
  * It is a wrapper of {@code io.qameta.allure.TmsLink}: in the Allure report it
  * is a {@code tms} link of the test, named after the identifier. Its URL is
  * made from the {@code allure.link.tms.pattern} property of Allure, eg.
