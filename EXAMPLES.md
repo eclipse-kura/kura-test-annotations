@@ -12,9 +12,9 @@ import org.eclipse.kura.test.annotations.TestLevel.Levels;
 import org.eclipse.kura.test.annotations.TestTechnique.Techniques;
 ```
 
-- [Linking a test to issues with `@TestIssue`](#linking-a-test-to-issues-with-testissue)
-- [Tracing a test to requirements with `@TestRequirement`](#tracing-a-test-to-requirements-with-testrequirement)
-- [Parametrized test with `TestSpecification`](#parametrized-test-with-testspecification)
+- [Linking a test to issues with `@TestIssue`](#example-1-linking-a-test-to-issues-with-testissue)
+- [Tracing a test to requirements with `@TestRequirement`](#example-2-tracing-a-test-to-requirements-with-testrequirement)
+- [Parametrized test with `TestSpecification`](#example-3-parametrized-test-with-testspecification)
 
 ## Example 1: Linking a test to issues with `@TestIssue`
 
@@ -101,7 +101,7 @@ In the Allure report, each identifier is a `requirement` label of the test: here
 ```
 
 `@TestRequirement` is for requirements that are not tracked as issues on Jira. To link a requirement that
-is an issue in the tracker, use [`@TestIssue`](#linking-a-test-to-issues-with-testissue).
+is an issue in the tracker, use [`@TestIssue`](#example-1-linking-a-test-to-issues-with-testissue).
 
 ## Example 3: Parametrized test with `TestSpecification`
 

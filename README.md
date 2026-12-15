@@ -70,7 +70,7 @@ An annotation is the same for every run of its method, so `@TestData` and `@Test
 cannot tell the runs of a parametrized test apart (JUnit 4 `Parameterized`, JUnit 5
 `@ParameterizedTest`). Set them from the test body instead, with the parameters of the run, using
 `TestSpecification`: see the
-[parametrized test example](EXAMPLES.md#parametrized-test-with-testspecification).
+[parametrized test example](EXAMPLES.md#example-3-parametrized-test-with-testspecification).
 
 - `data(format, args...)` and `expectedResults(format, args...)` build the text with
   `String.format` in `Locale.ROOT`, so the report is the same on every machine (`%.1f` gives
