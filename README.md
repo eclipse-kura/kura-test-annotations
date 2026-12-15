@@ -45,7 +45,8 @@ Two pairs of annotations usually replace each other:
   identifiers of the requirements it verifies. A test usually has one or the other, not both.
 - **`@TestId` or `@TestDescription`.** A test with `@TestId` doesn't need `@TestDescription`,
   because its test in the test management system (Xray) describes it in detail. Use
-  `@TestDescription` for a test that has no `@TestId`.
+  `@TestDescription` for a test that has no `@TestId`. As a general rule `@TestId` will be
+  populated only for **end-to-end** tests.
 
 ### Test data and expected results in the report
 
