@@ -28,7 +28,7 @@
     <packaging>jar</packaging>
 
     <name>Eclipse Kura test annotations (Java 8)</name>
-    <description>Annotations that trace Eclipse Kura tests to their specification, reported as Allure labels. Java 8 variant, for Kura 5 / ESF 7 and Allure 2.x</description>
+    <description>Annotations that trace Eclipse Kura tests to their specification, reported as Allure labels. Java 8 variant, for Kura 5 and Allure 2.x</description>
 
     <properties>
         <maven.compiler.release>8</maven.compiler.release>

@@ -110,10 +110,10 @@ allure.link.issue.pattern=https://jira.example.com/browse/{}
 
 The same sources are built twice: one time for Allure 2.x and one for Allure 3.x.
 
-| Artifact                                       | Bytecode | Built against | For                      |
-|------------------------------------------------|----------|---------------|--------------------------|
-| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 / ESF 7 (Java 8)  |
-| `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 / ESF 8 (Java 21) |
+| Artifact                                       | Bytecode | Built against | For              |
+|------------------------------------------------|----------|---------------|------------------|
+| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 (Java 8)  |
+| `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 (Java 21) |
 
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
 the same API in the package `org.eclipse.kura.test.annotations`: the annotations and
