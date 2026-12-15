@@ -31,9 +31,24 @@ in both variants: see [Description in the report](#description-in-the-report).
 ³ The same as Allure's [`@TmsLink` and `@Issue`](https://allurereport.org/docs/junit4-reference/#link):
 see [Test ID and issues in the report](#test-id-and-issues-in-the-report).
 
-Each annotation goes on a test method.
+Each annotation goes on a test method. For examples of annotated tests, see
+[EXAMPLES.md](EXAMPLES.md).
 
-## Test data and expected results in the report
+## Annotations
+
+### Choosing the annotations
+
+Two pairs of annotations usually replace each other:
+
+- **`@TestIssue` or `@TestRequirement`.** Link the test to its issues in the tracker (Jira) with
+  `@TestIssue`. If the tracker has no issue for it, fall back to `@TestRequirement` with the
+  identifiers of the requirements it verifies. A test usually has one or the other, not both.
+- **`@TestId` or `@TestDescription`.** A test with `@TestId` doesn't need `@TestDescription`,
+  because its test in the test management system (Xray) describes it in detail. Use
+  `@TestDescription` for a test that has no `@TestId`. As a general rule `@TestId` will be
+  populated only for **end-to-end** tests.
+
+### Test data and expected results in the report
 
 The test data and the expected results are long text, which a list of labels shows badly. Allure
 (allure-java 3.2.0 and the Allure 3 report 3.22.0) has two text sections for them, rendered from
@@ -61,40 +76,13 @@ with a `ServiceConfigurationError` whose cause names the Allure found and the ve
 Allure 2 has neither field, so the Java 8 variant keeps the labels. The report needs
 Allure 3 report 3.22.0 or later to show the sections.
 
-## Parametrized tests
+### Parametrized tests
 
 An annotation is the same for every run of its method, so `@TestData` and `@TestExpectedResults`
 cannot tell the runs of a parametrized test apart (JUnit 4 `Parameterized`, JUnit 5
 `@ParameterizedTest`). Set them from the test body instead, with the parameters of the run, using
-`TestSpecification`:
-
-```java
-@RunWith(Parameterized.class)
-public class ByteOrderTest {
-
-    @Parameters(name = "payload {0}")
-    public static Object[][] frames() {
-        return new Object[][] { { "01 02", 513 }, { "FF 00", 255 } };
-    }
-
-    @Parameter(0)
-    public String payload;
-    @Parameter(1)
-    public int expected;
-
-    @Test
-    @TestId("KURA-T-1234")
-    @TestTechnique(Techniques.EC)
-    @TestLevel(Levels.INTEGRATION)
-    @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
-    public void readsLittleEndianWord() {
-        TestSpecification.data("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier "
-                + "0x123, frame with payload %s received, then read", this.payload);
-        TestSpecification.expectedResults("The channel reads %d with SUCCESS", this.expected);
-        ...
-    }
-}
-```
+`TestSpecification`: see the
+[parametrized test example](EXAMPLES.md#example-3-parametrized-test-with-testspecification).
 
 - `data(format, args...)` and `expectedResults(format, args...)` build the text with
   `String.format` in `Locale.ROOT`, so the report is the same on every machine (`%.1f` gives
@@ -108,7 +96,7 @@ public class ByteOrderTest {
   text set from the body wins and the annotation stays a separate label. With the Java 8 variant,
   the test gets both labels.
 
-## Description in the report
+### Description in the report
 
 Allure reads the description of a test only from its own `@Description` annotation, so
 `@TestDescription` cannot simply wrap it. It is a `description` label instead, and both variants
@@ -120,7 +108,7 @@ configure), that moves the label to the description of the test when the test st
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
   text is not lost.
 
-## Test ID and issues in the report
+### Test ID and issues in the report
 
 `@TestId` and `@TestIssue` are Allure link annotations of the same types as Allure's `@TmsLink`
 (`tms`) and `@Issue` (`issue`), so Allure makes the same links from them: each named after the
@@ -136,10 +124,10 @@ allure.link.issue.pattern=https://jira.example.com/browse/{}
 
 The same sources are built twice: one time for Allure 2.x and one for Allure 3.x.
 
-| Artifact                                       | Bytecode | Built against | For                      |
-|------------------------------------------------|----------|---------------|--------------------------|
-| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 / ESF 7 (Java 8)  |
-| `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 / ESF 8 (Java 21) |
+| Artifact                                       | Bytecode | Built against | For              |
+|------------------------------------------------|----------|---------------|------------------|
+| `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 (Java 8)  |
+| `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 (Java 21) |
 
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
 the same API in the package `org.eclipse.kura.test.annotations`: the annotations and
@@ -183,24 +171,7 @@ is not there already:
 
 All annotations, and `TestSpecification` for [parametrized tests](#parametrized-tests), are in
 the package `org.eclipse.kura.test.annotations`; the enums are nested (`TestLevel.Levels`,
-`TestTechnique.Techniques`).
-
-```java
-public class ByteOrderTest {
-
-    @Test
-    @TestId("KURA-T-1234")
-    @TestIssue("KURA-987")
-    @TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
-    @TestTechnique(Techniques.EC)
-    @TestLevel(Levels.INTEGRATION)
-    @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
-    @TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
-            + "frame with payload 01 02 received, then read")
-    @TestExpectedResults("The channel reads 513 (0x0201) with SUCCESS")
-    public void readsLittleEndianWord() { ... }
-}
-```
+`TestTechnique.Techniques`). For annotated tests, see [EXAMPLES.md](EXAMPLES.md).
 
 ### Tycho / OSGi test fragments
 

@@ -27,8 +27,10 @@ import io.qameta.allure.LabelAnnotation;
  * The requirements verified by a test. Put it on the test method.
  *
  * <p>
- * Use it for requirements that are not tracked as issues; a requirement that
- * is an issue in the tracker can be linked with {@link TestIssue} instead.
+ * It is the fallback of {@link TestIssue}: link the test to its issues in the
+ * tracker with {@link TestIssue}, and list its requirements with this
+ * annotation only if the tracker has no issue for it. A test usually has one
+ * or the other, not both.
  *
  * <p>
  * In the Allure report each requirement is a {@code requirement} label of the
