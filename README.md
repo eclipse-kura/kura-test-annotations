@@ -34,7 +34,9 @@ see [Test ID and issues in the report](#test-id-and-issues-in-the-report).
 Each annotation goes on a test method. For examples of annotated tests, see
 [EXAMPLES.md](EXAMPLES.md).
 
-## Test data and expected results in the report
+## Annotations
+
+### Test data and expected results in the report
 
 The test data and the expected results are long text, which a list of labels shows badly. Allure
 (allure-java 3.2.0 and the Allure 3 report 3.22.0) has two text sections for them, rendered from
@@ -62,7 +64,7 @@ with a `ServiceConfigurationError` whose cause names the Allure found and the ve
 Allure 2 has neither field, so the Java 8 variant keeps the labels. The report needs
 Allure 3 report 3.22.0 or later to show the sections.
 
-## Parametrized tests
+### Parametrized tests
 
 An annotation is the same for every run of its method, so `@TestData` and `@TestExpectedResults`
 cannot tell the runs of a parametrized test apart (JUnit 4 `Parameterized`, JUnit 5
@@ -82,7 +84,7 @@ cannot tell the runs of a parametrized test apart (JUnit 4 `Parameterized`, JUni
   text set from the body wins and the annotation stays a separate label. With the Java 8 variant,
   the test gets both labels.
 
-## Description in the report
+### Description in the report
 
 Allure reads the description of a test only from its own `@Description` annotation, so
 `@TestDescription` cannot simply wrap it. It is a `description` label instead, and both variants
@@ -94,7 +96,7 @@ configure), that moves the label to the description of the test when the test st
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
   text is not lost.
 
-## Test ID and issues in the report
+### Test ID and issues in the report
 
 `@TestId` and `@TestIssue` are Allure link annotations of the same types as Allure's `@TmsLink`
 (`tms`) and `@Issue` (`issue`), so Allure makes the same links from them: each named after the
