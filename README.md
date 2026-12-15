@@ -36,6 +36,17 @@ Each annotation goes on a test method. For examples of annotated tests, see
 
 ## Annotations
 
+### Choosing the annotations
+
+Two pairs of annotations usually replace each other:
+
+- **`@TestIssue` or `@TestRequirement`.** Link the test to its issues in the tracker(Jira) with
+  `@TestIssue`. If the tracker has no issue for it, fall back to `@TestRequirement` with the
+  identifiers of the requirements it verifies. A test usually has one or the other, not both.
+- **`@TestId` or `@TestDescription`.** A test with `@TestId` doesn't need `@TestDescription`,
+  because its test in the test management system(Xray) describes it in detail. Use 
+  `@TestDescription` for a test that has no `@TestId`.
+
 ### Test data and expected results in the report
 
 The test data and the expected results are long text, which a list of labels shows badly. Allure

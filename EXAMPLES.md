@@ -12,6 +12,10 @@ import org.eclipse.kura.test.annotations.TestLevel.Levels;
 import org.eclipse.kura.test.annotations.TestTechnique.Techniques;
 ```
 
+The tests in these examples have no `@TestId`, so `@TestDescription` describes them. A test with a
+`@TestId` doesn't need `@TestDescription`, because the test management system describes it in
+detail: see [Choosing the annotations](README.md#choosing-the-annotations).
+
 - [Linking a test to issues with `@TestIssue`](#example-1-linking-a-test-to-issues-with-testissue)
 - [Tracing a test to requirements with `@TestRequirement`](#example-2-tracing-a-test-to-requirements-with-testrequirement)
 - [Parametrized test with `TestSpecification`](#example-3-parametrized-test-with-testspecification)
@@ -64,7 +68,8 @@ allure.link.issue.pattern=https://jira.example.com/browse/{}
 
 ## Example 2: Tracing a test to requirements with `@TestRequirement`
 
-Use `@TestRequirement` to list the requirements that a test verifies:
+When a test has no issue in the tracker, fall back to `@TestRequirement` and list the requirements
+that it verifies:
 
 ```java
 import org.eclipse.kura.test.annotations.TestData;
@@ -100,8 +105,9 @@ In the Allure report, each identifier is a `requirement` label of the test: here
 @TestRequirement("DR-CAN-05")
 ```
 
-`@TestRequirement` is for requirements that are not tracked as issues on Jira. To link a requirement that
-is an issue in the tracker, use [`@TestIssue`](#example-1-linking-a-test-to-issues-with-testissue).
+`@TestRequirement` and `@TestIssue` usually replace each other. If the requirement is an issue on
+Jira, link it with [`@TestIssue`](#example-1-linking-a-test-to-issues-with-testissue) instead.
+Use `@TestRequirement` only when there is no issue to link.
 
 ## Example 3: Parametrized test with `TestSpecification`
 
