@@ -31,7 +31,8 @@ in both variants: see [Description in the report](#description-in-the-report).
 ³ The same as Allure's [`@TmsLink` and `@Issue`](https://allurereport.org/docs/junit4-reference/#link):
 see [Test ID and issues in the report](#test-id-and-issues-in-the-report).
 
-Each annotation goes on a test method.
+Each annotation goes on a test method. For examples of annotated tests, see
+[EXAMPLES.md](EXAMPLES.md).
 
 ## Test data and expected results in the report
 
@@ -66,35 +67,8 @@ Allure 3 report 3.22.0 or later to show the sections.
 An annotation is the same for every run of its method, so `@TestData` and `@TestExpectedResults`
 cannot tell the runs of a parametrized test apart (JUnit 4 `Parameterized`, JUnit 5
 `@ParameterizedTest`). Set them from the test body instead, with the parameters of the run, using
-`TestSpecification`:
-
-```java
-@RunWith(Parameterized.class)
-public class ByteOrderTest {
-
-    @Parameters(name = "payload {0}")
-    public static Object[][] frames() {
-        return new Object[][] { { "01 02", 513 }, { "FF 00", 255 } };
-    }
-
-    @Parameter(0)
-    public String payload;
-    @Parameter(1)
-    public int expected;
-
-    @Test
-    @TestId("KURA-T-1234")
-    @TestTechnique(Techniques.EC)
-    @TestLevel(Levels.INTEGRATION)
-    @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
-    public void readsLittleEndianWord() {
-        TestSpecification.data("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier "
-                + "0x123, frame with payload %s received, then read", this.payload);
-        TestSpecification.expectedResults("The channel reads %d with SUCCESS", this.expected);
-        ...
-    }
-}
-```
+`TestSpecification`: see the
+[parametrized test example](EXAMPLES.md#parametrized-test-with-testspecification).
 
 - `data(format, args...)` and `expectedResults(format, args...)` build the text with
   `String.format` in `Locale.ROOT`, so the report is the same on every machine (`%.1f` gives
@@ -183,24 +157,7 @@ is not there already:
 
 All annotations, and `TestSpecification` for [parametrized tests](#parametrized-tests), are in
 the package `org.eclipse.kura.test.annotations`; the enums are nested (`TestLevel.Levels`,
-`TestTechnique.Techniques`).
-
-```java
-public class ByteOrderTest {
-
-    @Test
-    @TestId("KURA-T-1234")
-    @TestIssue("KURA-987")
-    @TestRequirement({ "DR-CAN-03", "DR-CAN-04" })
-    @TestTechnique(Techniques.EC)
-    @TestLevel(Levels.INTEGRATION)
-    @TestDescription("Reads a little-endian word that spans the first two bytes of the frame")
-    @TestData("byteorder.property LITTLE, UINT_16 channel on bits 0-15 of identifier 0x123, "
-            + "frame with payload 01 02 received, then read")
-    @TestExpectedResults("The channel reads 513 (0x0201) with SUCCESS")
-    public void readsLittleEndianWord() { ... }
-}
-```
+`TestTechnique.Techniques`). For annotated tests, see [EXAMPLES.md](EXAMPLES.md).
 
 ### Tycho / OSGi test fragments
 
