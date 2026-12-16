@@ -21,7 +21,7 @@
 
     <groupId>org.eclipse.kura</groupId>
     <artifactId>kura-test-annotations-parent</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>Eclipse Kura test annotations (parent)</name>
