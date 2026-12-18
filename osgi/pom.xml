@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Eurotech and/or its affiliates and others
+
+    This program and the accompanying materials are made
+    available under the terms of the Eclipse Public License 2.0
+    which is available at https://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+     Eurotech
+
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.eclipse.kura</groupId>
+        <artifactId>kura-test-annotations-parent</artifactId>
+        <version>1.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>kura-test-annotations-osgi</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Eclipse Kura test annotations (OSGi)</name>
+    <description>The Java 21 variant of the Eclipse Kura test annotations and Allure 3.x in one OSGi bundle, which reports the tests run by biz.aQute.tester.junit-platform to Allure</description>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+    </properties>
+
+    <!-- All "provided": the bundle inlines the annotations and Allure, and imports the rest from the OSGi
+         framework that runs the tests, so it has no dependencies of its own -->
+    <dependencies>
+        <dependency>
+            <groupId>org.eclipse.kura</groupId>
+            <artifactId>kura-test-annotations</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-java-commons</artifactId>
+            <version>${allure3.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-model</artifactId>
+            <version>${allure3.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.qameta.allure</groupId>
+            <artifactId>allure-junit-platform</artifactId>
+            <version>${allure3.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>org.osgi.framework</artifactId>
+            <version>${osgi.framework.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <version>${junit-platform.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <!-- for org.junit.jupiter.api.DisplayName, which allure-junit-platform reads -->
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>${junit5.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>biz.aQute.bnd</groupId>
+                <artifactId>bnd-maven-plugin</artifactId>
+                <configuration>
+                    <!-- bnd-maven-plugin merges these instructions with the ones of the parent POM -->
+                    <bnd><![CDATA[
+Bundle-SymbolicName: org.eclipse.kura.test.annotations.osgi
+Bundle-Name: Eclipse Kura Test Annotations for OSGi
+Bundle-Vendor: Eclipse Kura
+Bundle-License: EPL-2.0;link="https://www.eclipse.org/legal/epl-2.0/",\
+    Apache-2.0;link="https://www.apache.org/licenses/LICENSE-2.0";description="Allure"
+Bundle-DocURL: https://github.com/eclipse-kura/kura-test-annotations
+Bundle-Activator: org.eclipse.kura.test.annotations.osgi.internal.Activator
+# Allure loads the test classes by name: Equinox finds them in the bundles that depend on this one
+Eclipse-BuddyPolicy: dependent
+# One bundle, so that the annotations see Allure's meta-annotations and Allure finds the listeners of the
+# annotations. Its own copies only: nothing is imported back
+Export-Package: \
+    org.eclipse.kura.test.annotations;version="${annotations.package.version}";-noimport:=true,\
+    !io.qameta.allure.internal.*,\
+    io.qameta.allure.*;version="${allure3.version}";-noimport:=true
+Private-Package: \
+    org.eclipse.kura.test.annotations.internal,\
+    org.eclipse.kura.test.annotations.osgi.internal,\
+    io.qameta.allure.internal.*
+Import-Package: \
+    org.aspectj.*;resolution:=optional,\
+    *
+-includeresource: \
+    @allure-java-commons-*.jar!/META-INF/services/*,\
+    @allure-java-commons-*.jar!/META-INF/*LICENSE,\
+    @allure-java-commons-*.jar!/META-INF/NOTICE,\
+    @kura-test-annotations-*.jar!/META-INF/services/*
+-noextraheaders: true
+# no java.* imports: frameworks before OSGi R7 refuse them
+-noimportjava: true
+# not a JPMS module: the one of the annotations is in kura-test-annotations
+-removeheaders: Private-Package, Automatic-Module-Name
+]]></bnd>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
