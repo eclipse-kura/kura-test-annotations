@@ -30,7 +30,8 @@ import io.qameta.allure.model.TestResult;
  * test stops, so a description set with {@code io.qameta.allure.Description}
  * (when the test starts) or with {@code Allure.description(...)} in the test
  * comes first; so does an HTML description. The label then stays a label, so
- * no text is lost.
+ * no text is lost. An empty description counts as no description: Allure's
+ * JUnit Platform integration sets it when the test has no {@code Description}.
  */
 public class TestDescriptionListener implements TestLifecycleListener {
 
@@ -49,6 +50,7 @@ public class TestDescriptionListener implements TestLifecycleListener {
     }
 
     private static String description(final TestResult result) {
-        return result.getDescription() != null ? result.getDescription() : result.getDescriptionHtml();
+        final String description = result.getDescription();
+        return description != null && !description.isEmpty() ? description : result.getDescriptionHtml();
     }
 }

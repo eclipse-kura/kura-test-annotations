@@ -106,7 +106,9 @@ configure), that moves the label to the description of the test when the test st
 - the text is Markdown, like with `@Description`;
 - a description set with Allure's `@Description`, or with `Allure.description(...)` or
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
-  text is not lost.
+  text is not lost;
+- an empty description counts as no description: Allure's JUnit Platform integration sets one on
+  every test without `@Description`.
 
 ### Test ID and issues in the report
 
@@ -128,6 +130,9 @@ The same sources are built twice: one time for Allure 2.x and one for Allure 3.x
 |------------------------------------------------|----------|---------------|------------------|
 | `org.eclipse.kura:kura-test-annotations-java8` | Java 8   | Allure 2.12+  | Kura 5 (Java 8)  |
 | `org.eclipse.kura:kura-test-annotations`       | Java 21  | Allure 3.2+   | Kura 6 (Java 21) |
+
+The Java 21 variant is also published as one OSGi bundle together with Allure, for the OSGi
+integration tests run by bnd: see [bnd / OSGi integration tests](#bnd--osgi-integration-tests).
 
 Allure Java 3.x needs Java 17, which is why the Java 8 variant stays on the 2.x line. Both jars hold
 the same API in the package `org.eclipse.kura.test.annotations`: the annotations and
@@ -208,6 +213,63 @@ with the Java 21 variant, the test data and the expected results) to their place
 through `ServiceLoader` with the thread's context class loader, which must see the embedded jar's
 `META-INF/services`. If it cannot, they stay labels.
 
+### bnd / OSGi integration tests
+
+`org.eclipse.kura:kura-test-annotations-osgi` is one OSGi bundle
+(`Bundle-SymbolicName: org.eclipse.kura.test.annotations.osgi`) that holds the Java 21 annotations
+and Allure 3.2.0 (allure-java-commons, allure-model and allure-junit-platform), for the OSGi
+integration tests that `bnd-testing-maven-plugin` runs in Equinox. Its activator registers
+Allure's JUnit Platform listener as an OSGi service, where the JUnit Platform tester of bnd finds
+it, so the tests are reported to Allure without any change to them. JUnit 4 tests run through the
+JUnit Vintage engine.
+
+```xml
+<dependency>
+    <groupId>org.eclipse.kura</groupId>
+    <artifactId>kura-test-annotations-osgi</artifactId>
+    <version>1.1.0</version>
+</dependency>
+```
+
+Use the JUnit Platform tester in the `.bndrun`, with the bundle and JUnit Platform 1.14 or a later
+1.x, and set the directory of the results:
+
+```
+-runfw: org.eclipse.osgi
+-tester: biz.aQute.tester.junit-platform
+
+-runrequires.tester: \
+    osgi.identity;filter:='(osgi.identity=junit-platform-launcher)',\
+    osgi.identity;filter:='(osgi.identity=junit-vintage-engine)',\
+    osgi.identity;filter:='(osgi.identity=org.eclipse.kura.test.annotations.osgi)'
+
+-runvm: -Dallure.results.directory=${project.build.directory}/allure-results
+```
+
+The bundle also imports `org.junit.jupiter.api` (Allure reads `@DisplayName`) and `org.slf4j`
+(SLF4J 2), so the run needs `junit-jupiter-api` and an SLF4J 2 provider as well.
+
+Make every test bundle, or test fragment, require the bundle:
+
+```
+Require-Bundle: org.eclipse.kura.test.annotations.osgi
+```
+
+Allure loads the test classes by name, and the bundle finds them through
+`Eclipse-BuddyPolicy: dependent`, in the bundles that depend on it. A bundle that uses the
+annotations imports them and so depends on it already; one whose tests have no annotation does
+not, and Allure could not load its test classes. `Eclipse-BuddyPolicy` is an Equinox header, so
+the tests must run in Equinox.
+
+The bundle has its own copies of the annotations and of Allure, and they must be the only ones in
+the run: don't add `kura-test-annotations` (the Allure jars are not bundles). Allure's version is
+the one in the bundle, so a newer Allure needs a new release of the bundle. The unit tests run by
+surefire keep using `kura-test-annotations` with their own Allure. The bundle carries Allure's
+license (Apache License 2.0) and notices in `META-INF`.
+
+`osgi-test` runs an annotated test this way (`osgi-test/osgi-test.bndrun`) and checks what Allure
+reports about it.
+
 ### Allure report (CSV columns)
 
 With the Allure 3 report, the labels and the links can be turned into CSV columns in
@@ -243,7 +305,9 @@ mvn verify
 The tests in `src/test/java` run once per variant, against Allure 2 and against Allure 3, and check
 the labels and links Allure reads from the annotations and the description listener. The tests in
 `java8/src/test/java` and `java21/src/test/java` run on one variant only and check its listeners and
-its `TestSpecification` up to the result Allure writes.
+its `TestSpecification` up to the result Allure writes. `osgi-test`, which is not published, runs
+an annotated test in Equinox with the OSGi bundle (integration-test phase), then checks the result
+Allure wrote (verify phase).
 
 ## Continuous integration and deployment
 
@@ -251,9 +315,9 @@ Like the other Eclipse Kura add-ons, the project is built on the Eclipse Kura Je
 the `continuousIntegrationPipeline` of the
 [add-ons shared libraries](https://github.com/eclipse-kura/add-ons-shared-libraries), called from
 `.jenkins/ci.groovy`. Every branch and pull request runs `mvn clean install`, which builds both
-variants and runs their tests. The primary branch runs `mvn clean deploy` instead, which also
-deploys both variants and the parent POM to the Eclipse Kura Maven repositories on
-`repo.eclipse.org`:
+variants and the OSGi bundle and runs their tests. The primary branch runs `mvn clean deploy`
+instead, which also deploys both variants, the OSGi bundle and the parent POM to the Eclipse Kura
+Maven repositories on `repo.eclipse.org`:
 
 | Project version  | Repository                                                                         |
 |------------------|------------------------------------------------------------------------------------|
@@ -261,7 +325,7 @@ deploys both variants and the parent POM to the Eclipse Kura Maven repositories 
 | `X.Y.Z`          | [`kura-releases`](https://repo.eclipse.org/content/repositories/kura-releases/)    |
 
 A release is a commit on the primary branch that sets the version to `X.Y.Z` (in the root
-`pom.xml` and in the `<parent>` of both modules), followed by one that moves it to the next
+`pom.xml` and in the `<parent>` of every module), followed by one that moves it to the next
 `-SNAPSHOT`.
 
 Bump `annotations.package.version` in the root `pom.xml` (the OSGi version of the exported package)
