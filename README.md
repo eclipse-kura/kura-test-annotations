@@ -219,9 +219,10 @@ through `ServiceLoader` with the thread's context class loader, which must see t
 (`Bundle-SymbolicName: org.eclipse.kura.test.annotations.osgi`) that holds the Java 21 annotations
 and Allure 3.2.0 (allure-java-commons, allure-model and allure-junit-platform), for the OSGi
 integration tests that `bnd-testing-maven-plugin` runs in Equinox. Its activator registers
-Allure's JUnit Platform listener as an OSGi service, where the JUnit Platform tester of bnd finds
-it, so the tests are reported to Allure without any change to them. JUnit 4 tests run through the
-JUnit Vintage engine.
+Allure's JUnit Platform listener as an OSGi service before the tests run, which is how the JUnit
+Platform tester of bnd takes custom listeners (see
+[Testing](https://bnd.bndtools.org/chapters/310-testing.html) in the bnd manual), so the tests are
+reported to Allure without any change to them. JUnit 4 tests run through the JUnit Vintage engine.
 
 ```xml
 <dependency>
@@ -231,8 +232,9 @@ JUnit Vintage engine.
 </dependency>
 ```
 
-Use the JUnit Platform tester in the `.bndrun`, with the bundle and JUnit Platform 1.14 or a later
-1.x, and set the directory of the results:
+Use the JUnit Platform tester in the `.bndrun` (bnd's default tester, `biz.aQute.tester`, is
+deprecated as of bnd 7.2.0), with the bundle and JUnit Platform 1.14 or a later 1.x, and set the
+directory of the results:
 
 ```
 -runfw: org.eclipse.osgi
