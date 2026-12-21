@@ -85,6 +85,30 @@ public class TestDescriptionListenerTest {
     }
 
     @Test
+    public void emptyDescriptionIsReplacedByTheLabel() {
+        final TestResult result = resultWith(label("description", "what it verifies"));
+        result.setDescription("");
+
+        this.listener.beforeTestStop(result);
+
+        assertEquals("what it verifies", result.getDescription());
+        assertEquals(Collections.emptyList(), labelsOf(result));
+    }
+
+    @Test
+    public void htmlDescriptionIsKeptWithTheLabelWhenTheDescriptionIsEmpty() {
+        final TestResult result = resultWith(label("description", "what it verifies"));
+        result.setDescription("");
+        result.setDescriptionHtml("<p>set in the test</p>");
+
+        this.listener.beforeTestStop(result);
+
+        assertEquals("", result.getDescription());
+        assertEquals("<p>set in the test</p>", result.getDescriptionHtml());
+        assertEquals(Collections.singletonList("description=what it verifies"), labelsOf(result));
+    }
+
+    @Test
     public void resultWithoutTheLabelIsUnchanged() {
         final TestResult result = resultWith(label("requirement", "DR-X-01"));
 
