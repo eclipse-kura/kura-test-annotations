@@ -106,7 +106,9 @@ configure), that moves the label to the description of the test when the test st
 - the text is Markdown, like with `@Description`;
 - a description set with Allure's `@Description`, or with `Allure.description(...)` or
   `Allure.descriptionHtml(...)` in the test body, wins, and the label then stays a label so its
-  text is not lost.
+  text is not lost;
+- an empty description counts as no description: Allure's JUnit Platform integration sets one on
+  every test without `@Description`.
 
 ### Test ID and issues in the report
 
